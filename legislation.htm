@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversion Practices Bills: England &amp; Wales vs Northern Ireland</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            font-family: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.55;
+            color: #1a1a1a;
+            background-color: #e5e7eb;
+        }
+
+        .layout-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: 90vh 10vh;
+            grid-template-rows: 90dvh 10dvh;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        .pane {
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .pane-left {
+            border-right: 2px solid #cbd5e1;
+        }
+
+        .pane-header {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pane-header span.badge {
+            background-color: #334155;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .pane-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .pane-bottom {
+            grid-column: 1 / -1;
+            background-color: #f8fafc;
+            border-top: 2px solid #cbd5e1;
+            padding: 0.5rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #475569;
+            overflow-y: auto;
+        }
+
+        .status-banner {
+            background-color: #f1f5f9;
+            border-left: 4px solid #0284c7;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        .status-banner.fallback {
+            border-left-color: #d97706;
+            background-color: #fffbeb;
+        }
+
+        .bill-body h1,
+        .bill-body h2,
+        .bill-body h3 {
+            color: #0f172a;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body h1 {
+            font-size: 1.35rem;
+            margin-top: 0;
+        }
+
+        .bill-body h2 {
+            font-size: 1.05rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .bill-body p,
+        .bill-body li {
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body ol,
+        .bill-body ul {
+            padding-left: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        button {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background-color: #1e293b;
+        }
+
+        .pane-bottom a,
+        .bill-body a {
+            color: #0284c7;
+            text-decoration: none;
+        }
+
+        .pane-bottom a:hover,
+        .bill-body a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .layout-container {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: 45vh 45vh 10vh;
+                grid-template-rows: 45dvh 45dvh 10dvh;
+            }
+
+            .pane-left {
+                border-right: none;
+                border-bottom: 2px solid #cbd5e1;
+            }
+
+            .pane-header {
+                padding: 0.5rem 0.9rem;
+                font-size: 0.85rem;
+            }
+
+            .pane-content {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .pane-bottom {
+                flex-direction: column;
+                justify-content: center;
+                align-items: flex-start;
+                font-size: 0.75rem;
+                padding: 0.35rem 0.9rem;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout-container">
+        <!-- Top Left Pane: England & Wales -->
+        <section class="pane pane-left" aria-label="England and Wales Draft Conversion Practices Bill">
+            <header class="pane-header">
+                <span>England &amp; Wales: Conversion Practices Draft Bill</span>
+                <span class="badge" id="ew-status">Loading...</span>
+            </header>
+            <div class="pane-content" id="ew-pane">
+                <p>Attempting direct fetch from GOV.UK...</p>
+            </div>
+        </section>
+
+        <!-- Top Right Pane: Northern Ireland -->
+        <section class="pane pane-right" aria-label="Northern Ireland Conversion Practices Criminalisation Bill">
+            <header class="pane-header">
+                <span>Northern Ireland: Conversion Practices (Criminalisation) Bill</span>
+                <span class="badge" id="ni-status">Loading...</span>
+            </header>
+            <div class="pane-content" id="ni-pane">
+                <p>Attempting direct fetch from NI Assembly...</p>
+            </div>
+        </section>
+
+        <!-- Bottom 10% Pane -->
+        <footer class="pane-bottom" aria-label="Legislative Comparison Footer">
+            <div id="footer-status">Initializing direct bill loader...</div>
+            <div class="controls">
+                <button type="button" id="reload-btn">Retry Direct Fetch</button>
+                <span>
+                    Sources:
+                    <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill" target="_blank" rel="noopener noreferrer">GOV.UK</a> |
+                    <a href="https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/" target="_blank" rel="noopener noreferrer">NI Assembly</a>
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const BILLS = {
+            ew: {
+                url: "https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill",
+                selectors: [".govspeak", "main article", "main"],
+                containerId: "ew-pane",
+                badgeId: "ew-status",
+                fallbackHtml: `
+          <h1>Conversion Practices Draft Bill (England &amp; Wales)</h1>
+          <p>Placeholder text for the England &amp; Wales Conversion Practices Draft Bill. Read the full official text on <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill" target="_blank" rel="noopener noreferrer">GOV.UK</a>.</p>
+        `
+            },
+            ni: {
+                url: "https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/",
+                selectors: [".bill-text", ".content-area", "main", "article"],
+                containerId: "ni-pane",
+                badgeId: "ni-status",
+                fallbackHtml: `
+          <h1>Conversion Practices (Criminalisation) Bill (Northern Ireland)</h1>
+          <p>Placeholder text for the Northern Ireland Conversion Practices (Criminalisation) Bill. Read the full official text on the <a href="https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/" target="_blank" rel="noopener noreferrer">NI Assembly website</a>.</p>
+        `
+            }
+        };
+
+        function sanitizeAndExtract(htmlString, selectors) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlString, "text/html");
+
+            doc.querySelectorAll("script, style, nav, header, footer, form, iframe, noscript").forEach(el => el.remove());
+
+            for (const selector of selectors) {
+                const match = doc.querySelector(selector);
+                if (match && match.textContent.trim().length > 200) {
+                    return match.innerHTML;
+                }
+            }
+            return doc.body ? doc.body.innerHTML : htmlString;
+        }
+
+        async function loadBill(key) {
+            const config = BILLS[key];
+            const container = document.getElementById(config.containerId);
+            const badge = document.getElementById(config.badgeId);
+
+            badge.textContent = "Fetching...";
+            container.innerHTML = `<p>Attempting direct fetch from <a href="${config.url}" target="_blank" rel="noopener noreferrer">${config.url}</a>...</p>`;
+
+            try {
+                const response = await fetch(config.url, { mode: "cors" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const html = await response.text();
+                const extractedHtml = sanitizeAndExtract(html, config.selectors);
+
+                badge.textContent = "Live HTML";
+                container.innerHTML = `
+          <div class="status-banner">
+            <strong>Loaded Direct:</strong> Fetched live from official source &bull; 
+            <a href="${config.url}" target="_blank" rel="noopener noreferrer">Open original page</a>
+          </div>
+          <div class="bill-body">${extractedHtml}</div>
+        `;
+                return true;
+            } catch (err) {
+                badge.textContent = "Placeholder";
+                container.innerHTML = `
+          <div class="status-banner fallback">
+            <strong>Fallback Active:</strong> Direct browser fetch failed (${err.message}). Displaying placeholder text.
+          </div>
+          <div class="bill-body">${config.fallbackHtml}</div>
+        `;
+                return false;
+            }
+        }
+
+        async function loadAllBills() {
+            const footerStatus = document.getElementById("footer-status");
+            footerStatus.textContent = "Attempting direct fetch for both bills...";
+
+            const results = await Promise.all([loadBill("ew"), loadBill("ni")]);
+            const liveCount = results.filter(Boolean).length;
+
+            if (liveCount === 2) {
+                footerStatus.textContent = "Both bills loaded directly from official parliamentary URLs.";
+            } else if (liveCount === 1) {
+                footerStatus.textContent = "1 bill loaded directly; 1 showing fallback placeholder.";
+            } else {
+                footerStatus.textContent = "Direct fetch blocked or offline; showing fallback placeholders.";
+            }
+        }
+        document.getElementById("reload-btn").addEventListener("click", loadAllBills);
+        window.addEventListener("DOMContentLoaded", loadAllBills);
+    </script>
+</body>
+
+</html>
