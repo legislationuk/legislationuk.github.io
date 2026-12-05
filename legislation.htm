@@ -233,8 +233,10 @@
                 <button type="button" id="reload-btn">Retry Direct Fetch</button>
                 <span>
                     Sources:
-                    <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill" target="_blank" rel="noopener noreferrer">GOV.UK</a> |
-                    <a href="https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/" target="_blank" rel="noopener noreferrer">NI Assembly</a>
+                    <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill"
+                        target="_blank" rel="noopener noreferrer">GOV.UK</a> |
+                    <a href="https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/"
+                        target="_blank" rel="noopener noreferrer">NI Assembly</a>
                 </span>
             </div>
         </footer>
@@ -902,6 +904,39 @@
             return doc.body ? doc.body.innerHTML : htmlString;
         }
 
+        function assignIds(selector, root = document) {
+            const usedIds = new Set(
+                Array.from(document.querySelectorAll('[id]'), el => el.id)
+            );
+
+            root.querySelectorAll(selector).forEach((h4, index) => {
+                // Convert text to lowercase, replace non-alphanumeric chars with hyphens, and trim edges
+                let baseSlug = h4.textContent
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')                   // Decompose accented characters (e.g., é -> e)
+                    .replace(/[\u0300-\u036f]/g, '')    // Strip accent marks
+                    .replace(/[^a-z0-9]+/g, '-')        // Replace spaces/punctuation with single hyphens
+                    .replace(/^-+|-+$/g, '');           // Remove leading or trailing hyphens
+
+                // Fallback if the heading contains only symbols or is empty
+                if (!baseSlug) {
+                    baseSlug = `heading-${index + 1}`;
+                }
+
+                // Ensure uniqueness across the page (e.g., "section-1", "section-1-2")
+                let uniqueId = baseSlug;
+                let counter = 2;
+                while (usedIds.has(uniqueId)) {
+                    uniqueId = `${baseSlug}-${counter}`;
+                    counter++;
+                }
+
+                h4.id = uniqueId;
+                usedIds.add(uniqueId);
+            });
+        }
+
         async function loadBill(key) {
             const config = BILLS[key];
             const container = document.getElementById(config.containerId);
@@ -926,6 +961,7 @@
           </div>
           <div class="bill-body">${extractedHtml}</div>
         `;
+
                 return true;
             } catch (err) {
                 badge.textContent = "Cached";
@@ -954,6 +990,9 @@
             } else {
                 footerStatus.textContent = "Direct fetch blocked or offline; showing cached text.";
             }
+
+            // Assign IDs - really only affects NI
+            assignIds(".bill-body h4");
         }
         document.getElementById("reload-btn").addEventListener("click", loadAllBills);
         window.addEventListener("DOMContentLoaded", loadAllBills);
