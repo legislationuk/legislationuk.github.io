@@ -27,8 +27,8 @@
         .layout-container {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            grid-template-rows: 90vh 10vh;
-            grid-template-rows: 90dvh 10dvh;
+            grid-template-rows: 95vh 5vh;
+            grid-template-rows: 95dvh 5dvh;
             height: 100vh;
             height: 100dvh;
             width: 100vw;
@@ -80,7 +80,8 @@
             grid-column: 1 / -1;
             background-color: #f8fafc;
             border-top: 2px solid #cbd5e1;
-            padding: 0.5rem 1.25rem;
+            padding: 0.25rem 1.25rem;
+            white-space: nowrap;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -180,8 +181,8 @@
         @media (max-width: 768px) {
             .layout-container {
                 grid-template-columns: minmax(0, 1fr);
-                grid-template-rows: 45vh 45vh 10vh;
-                grid-template-rows: 45dvh 45dvh 10dvh;
+                grid-template-rows: 47.5vh 47.5vh 5vh;
+                grid-template-rows: 47.5dvh 47.5dvh 5dvh;
             }
 
             .pane-left {
@@ -1042,6 +1043,23 @@
             doTOC("#ni-pane .bill-body");
             doTOC("#ew-pane .bill-body", "h1,h2[id]");
         }
+
+
+        document.addEventListener('keydown', (e) => {
+            // Ignore keypresses when typing in inputs, textareas, or editable elements
+            if (e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+
+            // Ignore if modifier keys (Ctrl, Cmd, Alt) are held down
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            if (e.key === '1') {
+                document.getElementById('ew-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (e.key === '2') {
+                document.getElementById('ni-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+
         document.getElementById("reload-btn").addEventListener("click", loadAllBills);
         window.addEventListener("DOMContentLoaded", loadAllBills);
     </script>
