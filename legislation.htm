@@ -963,6 +963,8 @@
         let lastMouseX = -1;
         let lastMouseY = -1;
         let currentHoveredEl = undefined;
+        let downMouseX = -1;
+        let downMouseY = -1;
 
         function updateHoveredSection(pane) {
             let x = lastMouseX;
@@ -1008,13 +1010,23 @@
         document.addEventListener('mousedown', (e) => {
             lastMouseX = e.clientX;
             lastMouseY = e.clientY;
+            downMouseX = lastMouseX;
+            downMouseY = lastMouseY;
             updateHoveredSection();
         }, { passive: true });
 
         ['ew-pane', 'ni-pane'].forEach(paneId => {
             const pane = document.getElementById(paneId);
             pane?.addEventListener('scroll', () => { updateHoveredSection(pane); }, { passive: true });
-            pane?.addEventListener('click', () => { syncToConcordance(); }, { passive: true });
+            pane?.addEventListener('click', () => {
+                const diffX = Math.abs(lastMouseX - downMouseX);
+                const diffY = Math.abs(lastMouseY - downMouseY);
+
+                // Only trigger if the mouse moved less than 5 pixels
+                if (diffX < 5 && diffY < 5) {
+                    syncToConcordance();
+                }
+            }, { passive: true });
         });
 
         function findAllByRegExp(selector, regex, root = document) {
