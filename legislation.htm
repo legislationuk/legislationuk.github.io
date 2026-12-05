@@ -145,6 +145,43 @@
             list-style-type: none;
         }
 
+        .bill-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.25rem 0;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .bill-body caption {
+            caption-side: top;
+            text-align: left;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body th,
+        .bill-body td {
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .bill-body th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .bill-body tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
         .controls {
             display: flex;
             align-items: center;
@@ -240,7 +277,7 @@
         <footer class="pane-bottom" aria-label="Legislative Comparison Footer">
             <div id="footer-status">Initializing direct bill loader...</div>
             <div class="controls">
-                <button type="button" id="reload-btn">Retry Direct Fetch</button>
+                <button type="button" id="reload-btn">Reload</button>
                 <span>
                     Sources:
                     <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill"
@@ -973,7 +1010,7 @@
                 badge.textContent = "Cached";
                 container.innerHTML = `
           <div class="status-banner fallback">
-            <strong>Cached:</strong> Live text not available. &bull; 
+            <strong>Cached</strong> &bull; 
             <a href="${config.url}" target="_blank" rel="noopener noreferrer">Open original page</a>
           </div>
           <div class="bill-body">${config.fallbackHtml}</div>
@@ -994,7 +1031,7 @@
             } else if (liveCount === 1) {
                 footerStatus.textContent = "1 bill loaded directly; 1 showing cached text.";
             } else {
-                footerStatus.textContent = "Direct fetch blocked or offline; showing cached text.";
+                footerStatus.textContent = "Showing cached text.";
             }
 
             // Assign IDs to headings so we can create a TOC with links
