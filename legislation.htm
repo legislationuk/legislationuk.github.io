@@ -114,6 +114,10 @@
             background-color: #fffbeb;
         }
 
+        .bill-body {
+            padding-bottom: 80vh;
+        }
+
         .bill-body h1,
         .bill-body h2,
         .bill-body h3 {
@@ -270,7 +274,8 @@
         <!-- Top Left Pane: England & Wales -->
         <section class="pane pane-left" aria-label="England and Wales Draft Conversion Practices Bill">
             <header class="pane-header">
-                <span><span class="nrrw-gone">England &amp; Wales: </span><span class="nrrw-span">EW: </span>Conversion Practices Draft<span class="nrrw-gone"> Bill</span></span>
+                <span><span class="nrrw-gone">England &amp; Wales: </span><span class="nrrw-span">EW:
+                    </span>Conversion Practices Draft<span class="nrrw-gone"> Bill</span></span>
                 <span class="badge" id="ew-status">Loading...</span>
             </header>
             <div class="pane-content" id="ew-pane">
@@ -281,7 +286,8 @@
         <!-- Top Right Pane: Northern Ireland -->
         <section class="pane pane-right" aria-label="Northern Ireland Conversion Practices Criminalisation Bill">
             <header class="pane-header">
-                <span><span class="nrrw-gone">Northern Ireland: </span><span class="nrrw-span">NI: </span>Conversion Practices (Criminalisation)<span class="nrrw-gone"> Bill</span></span>
+                <span><span class="nrrw-gone">Northern Ireland: </span><span class="nrrw-span">NI:
+                    </span>Conversion Practices (Criminalisation)<span class="nrrw-gone"> Bill</span></span>
                 <span class="badge" id="ni-status">Loading...</span>
             </header>
             <div class="pane-content" id="ni-pane">
@@ -917,6 +923,41 @@
             }
         };
 
+        const CONCORDANCE = [
+            // Core definitions & scope (E&W Clause 1 maps to NI Clauses 4–8)
+            ['meaning-of-conversion-practice-and-related-terms', 'conversion-therapy'],
+
+            ['abusive', 'coercive-behaviour'], // custom
+            ['meaning-of-conversion-practice-and-related-terms', 'coercive-behaviour'], // standard
+
+            ['sexual-orientation', 'sexual-orientation-and-gender-identity'], // custom
+            ['transgender-identity', 'sexual-orientation-and-gender-identity'], // custom
+            ['meaning-of-conversion-practice-and-related-terms', 'sexual-orientation-and-gender-identity'], // standard
+
+            ['meaning-of-conversion-practice-and-related-terms', 'intent-to-change-or-suppress'],
+
+            // Domestic criminal offences (E&W Clause 2 maps to NI Clauses 1 & 2, plus harm threshold in Clause 8)
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-providing-conversion-therapy'],
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-engaging-in-coercive-conversion-behaviour'],
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'psychological-harm'],
+
+            // Extraterritorial / removal offences (E&W Clause 3 <-> NI Clause 3)
+            ['offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales', 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'],
+
+            // Short title, extent & commencement (E&W Clause 6 <-> NI Clauses 10 & 11)
+            ['short-title-extent-and-commencement', 'commencement'],
+            ['short-title-extent-and-commencement', 'short-title'],
+        ];
+
+        function findAllByRegExp(selector, regex, root = document) {
+            // Clone regex without the 'g' flag so .test() doesn't advance lastIndex between elements
+            const safeRegex = new RegExp(regex.source, regex.flags.replace('g', ''));
+
+            const candidates = Array.from(root.querySelectorAll(selector));
+            return candidates
+                .filter(el => safeRegex.test(el.textContent.trim()));
+        }
+
         function sanitizeAndExtract(htmlString, selectors) {
             const parser = new DOMParser();
             const doc = parser.parseFromString(htmlString, "text/html");
@@ -996,6 +1037,96 @@
             return nav;
         }
 
+        function getCurrentPaneId(pane) {
+            const headings = pane.querySelectorAll('.bill-body [id]');
+            if (!headings.length) return null;
+
+            // Define a single "reading line" (e.g., 35% down from the top of the pane)
+            const paneRect = pane.getBoundingClientRect();
+            const readingLine = paneRect.top + paneRect.height * 0.30;
+
+            let currentId = headings[0].id;
+
+            for (const el of headings) {
+                const rect = el.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) continue;
+
+                if (rect.top <= readingLine) {
+                    currentId = el.id;
+                } else {
+                    break; // Headings are in document order, so we can stop immediately
+                }
+            }
+
+            return currentId;
+        }
+
+
+        ['ew-pane', 'ni-pane'].forEach(paneId => {
+            const pane = document.getElementById(paneId);
+            pane?.addEventListener('scroll', () => {
+                const currentId = getCurrentPaneId(pane);
+                if (currentId) {
+                    document.body.dataset[paneId.split("-")[0]] = currentId;
+                    document.body.dataset.currentId = currentId;
+                    const newHash = `#${encodeURIComponent(currentId)}`;
+                    if (window.location.hash !== newHash) {
+                        history.replaceState(null, '', newHash);
+                    }
+                } else {
+                    delete document.body.dataset.currentId;
+                    if (window.location.hash) {
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                }
+            }, { passive: true });
+        });
+
+
+
+        function syncToConcordance(concordance = CONCORDANCE) {
+            // 1. Get the relevant ID from body[data-current-id] or the URL hash (without '#')
+            const relevantId =
+                document.body.dataset.currentId ||
+                decodeURIComponent(window.location.hash.replace(/^#/, ''));
+
+            if (!relevantId) return null;
+
+            // 2. Look up the relevant ID in the concordance (either EW -> NI or NI -> EW)
+            let matchingId = null;
+            for (const [ewId, niId] of concordance) {
+                if (ewId === relevantId) {
+                    matchingId = niId;
+                    break;
+                }
+                if (niId === relevantId) {
+                    matchingId = ewId;
+                    break;
+                }
+            }
+
+            if (!matchingId) return null;
+
+            // 3. Locate the matching element and scroll its containing pane to it
+            const targetEl = document.getElementById(matchingId);
+            if (!targetEl) return null;
+
+            const targetPane = targetEl.closest('.pane-content');
+            if (targetPane) {
+                const paneRect = targetPane.getBoundingClientRect();
+                const elRect = targetEl.getBoundingClientRect();
+                const targetTop = targetPane.scrollTop + (elRect.top - paneRect.top);
+
+                targetPane.scrollTo({ top: targetTop, behavior: 'smooth' });
+            } else {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            return matchingId;
+        }
+
+
+
         async function loadBill(key) {
             const config = BILLS[key];
             const container = document.getElementById(config.containerId);
@@ -1053,6 +1184,21 @@
             // Assign IDs to headings so we can create a TOC with links
             assignIds("#ni-pane .bill-body h4");
 
+            // IDs for concordance and memory
+            const ew = document.querySelector("#ew-pane .bill-body");
+            const tags = [
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]5[)] The question whether conduct amounts to an abuse/i, "abusive"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]7[)] “Sexual orientation” has the same meaning/i, "sexual-orientation"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]8[)] The circumstances in which an individual has a transgender identity/i, "transgender-identity"]
+            ];
+
+            for (const tag of tags) {
+                const a = findAllByRegExp(tag[0], tag[1], ew);
+                if (a.length) {
+                    a[0].id = tag[2];
+                }
+            }
+
             function doTOC(rootSelector, itemSelector = "[id]") {
                 const root = document.querySelector(rootSelector);
                 const toc = createTOC(root, itemSelector);
@@ -1060,6 +1206,10 @@
             }
             doTOC("#ni-pane .bill-body");
             doTOC("#ew-pane .bill-body", "h1,h2[id]");
+
+            if (window.location.hash && window.location.hash.length > 1) {
+                window.location = window.location;
+            } Ï
         }
 
 
@@ -1074,6 +1224,8 @@
                 document.getElementById('ew-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
             } else if (e.key === '2') {
                 document.getElementById('ni-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (e.key === 'c') {
+                syncToConcordance();
             }
         });
 
