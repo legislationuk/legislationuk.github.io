@@ -99,6 +99,15 @@
             color: #334155;
         }
 
+        .generated {
+            background-color: #f1f5f9;
+            border-left: 4px solid #0284c7;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
         .status-banner.fallback {
             border-left-color: #d97706;
             background-color: #fffbeb;
@@ -250,7 +259,7 @@
                 containerId: "ew-pane",
                 badgeId: "ew-status",
                 fallbackHtml: `
-<nav data-module="ga4-link-tracker" aria-label="Contents" class="gem-c-contents-list govuk-!-margin-bottom-4" data-ga4-link-tracker-module-started="true">
+<!--<nav data-module="ga4-link-tracker" aria-label="Contents" class="gem-c-contents-list govuk-!-margin-bottom-4" data-ga4-link-tracker-module-started="true">
     <h2 class="gem-c-contents-list__title">
       Contents
 </h2>
@@ -284,7 +293,7 @@
           <a class="gem-c-contents-list__link govuk-link gem-print-force-link-styles govuk-link--no-underline" data-ga4-link="{&quot;event_name&quot;:&quot;select_content&quot;,&quot;section&quot;:&quot;Contents&quot;,&quot;type&quot;:&quot;contents list&quot;,&quot;index_total&quot;:7,&quot;index_link&quot;:7}" href="#schedule-conversion-practice-protection-orders">Schedule: Conversion practice protection orders</a>
         </li>
     </ol>
-</nav>
+</nav>-->
           <p>A Bill to create new offences in relation to the carrying out of abusive conversion practices on individuals; to make provision for conversion practice protection orders: and for connected purposes.</p>
 
 <p>Be it enacted by the King’s most Excellent Majesty, by and with the advice and consent of the Lords Spiritual and Temporal, and Commons, in this present Parliament assembled, and by the authority of the same, as follows:—</p>
@@ -937,6 +946,37 @@
             });
         }
 
+        function createTOC(root = document, selector = '[id]') {
+            const nav = document.createElement('nav');
+            nav.setAttribute('aria-label', 'Table of Contents');
+
+            const list = document.createElement('ul');
+
+            root.querySelectorAll(selector).forEach(el => {
+                const text = el.textContent.trim();
+                if (!el.id || !text) return;
+
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = `#${el.id}`;
+                link.textContent = text;
+
+                // // Smooth-scroll inside scrollable panes (like your 2-over-1 layout)
+                // link.addEventListener('click', (e) => {
+                //     e.preventDefault();
+                //     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                //     history.replaceState(null, '', `#${el.id}`);
+                // });
+
+                li.appendChild(link);
+                list.appendChild(li);
+            });
+
+            nav.appendChild(list);
+            nav.classList.add("generated");
+            return nav;
+        }
+
         async function loadBill(key) {
             const config = BILLS[key];
             const container = document.getElementById(config.containerId);
@@ -993,6 +1033,14 @@
 
             // Assign IDs - really only affects NI
             assignIds(".bill-body h4");
+
+            function doTOC(rootSelector, itemSelector = "[id]") {
+                const root = document.querySelector(rootSelector);
+                const toc = createTOC(root, itemSelector);
+                root.prepend(toc);
+            }
+            doTOC("#ni-pane .bill-body");
+            doTOC("#ew-pane .bill-body", "h1,h2[id]");
         }
         document.getElementById("reload-btn").addEventListener("click", loadAllBills);
         window.addEventListener("DOMContentLoaded", loadAllBills);
