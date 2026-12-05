@@ -1139,29 +1139,33 @@
             });
         }
 
-        function alignElementTopAndShow(targetEl, referenceEl, smooth = true) {
+        function showAndAlignElements(targetEl, referenceEl, smooth = true, margin = 16) {
             const refPane = referenceEl?.closest('.pane-content');
             const targetPane = targetEl?.closest('.pane-content');
             if (!refPane || !targetPane) return;
 
             const refPaneRect = refPane.getBoundingClientRect();
             const refRect = referenceEl.getBoundingClientRect();
+            const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
 
-            // 1. Ensure referenceEl's top is visible inside refPane (with optional 16px top breathing room)
-            const padding = 16;
-            const isRefTopVisible =
-                refRect.top >= refPaneRect.top &&
-                refRect.top <= refPaneRect.bottom - padding;
+            let refScrollDelta = 0;
+
+            // 1. Move referenceEl into view inside refPane with top & bottom margin
+            if (refRect.top - margin < refPaneRect.top) {
+                // Top is clipped or within margin of pane top: scroll up to leave top margin
+                refScrollDelta = (refRect.top - margin) - refPaneRect.top;
+            } else if (refRect.bottom + margin > refPaneRect.bottom) {
+                // Bottom is clipped or within margin of pane bottom: scroll down to leave bottom margin,
+                // without pushing the top edge inside the top margin
+                const neededForBottom = (refRect.bottom + margin) - refPaneRect.bottom;
+                const maxBeforeTopClips = (refRect.top - margin) - refPaneRect.top;
+                refScrollDelta = Math.min(neededForBottom, Math.max(0, maxBeforeTopClips));
+            }
 
             let finalRefScreenTop = refRect.top;
 
-            if (!isRefTopVisible) {
-                const desiredRefScreenTop = refPaneRect.top + padding;
-                const refScrollDelta = refRect.top - desiredRefScreenTop;
-                const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
+            if (refScrollDelta !== 0) {
                 const nextRefScrollTop = Math.max(0, Math.min(maxRefScroll, refPane.scrollTop + refScrollDelta));
-
-                // Predict the exact screen Y where referenceEl.top will land after scrolling
                 const actualRefDelta = nextRefScrollTop - refPane.scrollTop;
                 finalRefScreenTop = refRect.top - actualRefDelta;
 
@@ -1180,9 +1184,6 @@
                 behavior: smooth ? 'smooth' : 'auto'
             });
         }
-
-        // Usage:
-        // showAndAlignElements(ewHeadingEl, niHeadingEl);
 
 
         function sectionID(e) {
@@ -1235,7 +1236,7 @@
             const targetPane = targetEl.closest('.pane-content');
             if (targetPane) {
                 if (currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
-                    alignElementTopAndShow(targetEl, currentHoveredEl);
+                    showAndAlignElements(targetEl, currentHoveredEl);
                 } else {
                     const paneRect = targetPane.getBoundingClientRect();
                     const elRect = targetEl.getBoundingClientRect();
