@@ -1140,44 +1140,67 @@
 
             const refPaneRect = refPane.getBoundingClientRect();
             const refRect = referenceEl.getBoundingClientRect();
-            const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
+            const targetPaneRect = targetPane.getBoundingClientRect();
+            const targetRect = targetEl.getBoundingClientRect();
 
+            const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
+            const maxTargetScroll = targetPane.scrollHeight - targetPane.clientHeight;
+
+            // 1. Calculate initial scroll needed to bring referenceEl into view with margin
             let refScrollDelta = 0;
 
-            // 1. Move referenceEl into view inside refPane with top & bottom margin
             if (refRect.top - margin < refPaneRect.top) {
-                // Top is clipped or within margin of pane top: scroll up to leave top margin
                 refScrollDelta = (refRect.top - margin) - refPaneRect.top;
             } else if (refRect.bottom + margin > refPaneRect.bottom) {
-                // Bottom is clipped or within margin of pane bottom: scroll down to leave bottom margin,
-                // without pushing the top edge inside the top margin
                 const neededForBottom = (refRect.bottom + margin) - refPaneRect.bottom;
                 const maxBeforeTopClips = (refRect.top - margin) - refPaneRect.top;
                 refScrollDelta = Math.min(neededForBottom, Math.max(0, maxBeforeTopClips));
             }
 
-            let finalRefScreenTop = refRect.top;
+            let nextRefScrollTop = Math.max(0, Math.min(maxRefScroll, refPane.scrollTop + refScrollDelta));
+            let actualRefDelta = nextRefScrollTop - refPane.scrollTop;
+            let finalRefScreenTop = refRect.top - actualRefDelta;
 
-            if (refScrollDelta !== 0) {
-                const nextRefScrollTop = Math.max(0, Math.min(maxRefScroll, refPane.scrollTop + refScrollDelta));
-                const actualRefDelta = nextRefScrollTop - refPane.scrollTop;
-                finalRefScreenTop = refRect.top - actualRefDelta;
+            // 2. Check if targetEl (aligned at finalRefScreenTop) overflows targetPane's bottom
+            const projectedTargetBottom = finalRefScreenTop + targetRect.height;
 
+            if (projectedTargetBottom + margin > targetPaneRect.bottom) {
+                // How much further up we want to pull both elements
+                const desiredLift = (projectedTargetBottom + margin) - targetPaneRect.bottom;
+
+                // Cap the lift so neither element gets pushed past its top margin
+                const maxRefLift = (finalRefScreenTop - margin) - refPaneRect.top;
+                const maxTargetLift = (finalRefScreenTop - margin) - targetPaneRect.top;
+                // Also cap by how much scroll room refPane actually has left below
+                const maxRefScrollRoom = maxRefScroll - nextRefScrollTop;
+
+                const lift = Math.max(0, Math.min(desiredLift, maxRefLift, maxTargetLift, maxRefScrollRoom));
+
+                if (lift > 0) {
+                    nextRefScrollTop += lift;
+                    actualRefDelta += lift;
+                    finalRefScreenTop -= lift;
+                }
+            }
+
+            // 3. Apply the final scroll to refPane
+            if (actualRefDelta !== 0) {
                 refPane.scrollTo({
                     top: nextRefScrollTop,
                     behavior: smooth ? 'smooth' : 'auto'
                 });
             }
 
-            // 2. Scroll targetPane so targetEl.top aligns with finalRefScreenTop
-            const targetRect = targetEl.getBoundingClientRect();
+            // 4. Scroll targetPane so targetEl.top aligns with the adjusted finalRefScreenTop
             const targetScrollDelta = targetRect.top - finalRefScreenTop;
+            const nextTargetScrollTop = Math.max(0, Math.min(maxTargetScroll, targetPane.scrollTop + targetScrollDelta));
 
             targetPane.scrollTo({
-                top: targetPane.scrollTop + targetScrollDelta,
+                top: nextTargetScrollTop,
                 behavior: smooth ? 'smooth' : 'auto'
             });
         }
+
 
 
         function sectionID(e) {
@@ -1191,7 +1214,7 @@
                     { backgroundColor: 'transparent' }
                 ],
                 {
-                    duration: 1200,
+                    duration: 1800,
                     easing: 'ease-out'
                 }
             );
@@ -1231,7 +1254,7 @@
 
             const targetPane = targetEl.closest('.pane-content');
             if (targetPane) {
-                
+
                 if (!mm.matches && currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
                     showAndAlignElements(targetEl, currentHoveredEl);
                 } else {
