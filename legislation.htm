@@ -114,6 +114,13 @@
             background-color: #fffbeb;
         }
 
+        .pane-content ol,
+        .pane-content ul {
+            padding-left: 1.25rem;
+            margin-bottom: 0.75rem;
+            list-style-type: none;
+        }
+
         .bill-body {
             padding-bottom: 80vh;
         }
@@ -1018,13 +1025,19 @@
         ['ew-pane', 'ni-pane'].forEach(paneId => {
             const pane = document.getElementById(paneId);
             pane?.addEventListener('scroll', () => { updateHoveredSection(pane); }, { passive: true });
-            pane?.addEventListener('click', () => {
+            pane?.addEventListener('click', (e) => {
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                updateHoveredSection();
+
                 const diffX = Math.abs(lastMouseX - downMouseX);
                 const diffY = Math.abs(lastMouseY - downMouseY);
 
                 // Only trigger if the mouse moved less than 5 pixels
                 if (diffX < 5 && diffY < 5) {
-                    syncToConcordance();
+                    if (currentHoveredEl) {
+                        syncToConcordance();
+                    }
                 }
             }, { passive: true });
         });
@@ -1422,7 +1435,7 @@
             function doTOC(rootSelector, itemSelector = "[id]") {
                 const root = document.querySelector(rootSelector);
                 const toc = createTOC(root, itemSelector);
-                root.prepend(toc);
+                root.before(toc);
             }
             doTOC("#ni-pane .bill-body");
             doTOC("#ew-pane .bill-body", "h1,h2[id]");
