@@ -1005,9 +1005,16 @@
             updateHoveredSection();
         }, { passive: true });
 
+        document.addEventListener('mousedown', (e) => {
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            updateHoveredSection();
+        }, { passive: true });
+
         ['ew-pane', 'ni-pane'].forEach(paneId => {
             const pane = document.getElementById(paneId);
             pane?.addEventListener('scroll', () => { updateHoveredSection(pane); }, { passive: true });
+            pane?.addEventListener('click', () => { syncToConcordance(); }, { passive: true });
         });
 
         function findAllByRegExp(selector, regex, root = document) {
@@ -1097,31 +1104,6 @@
             nav.classList.add("generated");
             return nav;
         }
-
-        function getCurrentPaneId(pane) {
-            const headings = pane.querySelectorAll('.bill-body [id]');
-            if (!headings.length) return null;
-
-            // Define a single "reading line" (e.g., 35% down from the top of the pane)
-            const paneRect = pane.getBoundingClientRect();
-            const readingLine = paneRect.top + paneRect.height * 0.30;
-
-            let currentId = headings[0].id;
-
-            for (const el of headings) {
-                const rect = el.getBoundingClientRect();
-                if (rect.width === 0 && rect.height === 0) continue;
-
-                if (rect.top <= readingLine) {
-                    currentId = el.id;
-                } else {
-                    break; // Headings are in document order, so we can stop immediately
-                }
-            }
-
-            return currentId;
-        }
-
 
         function alignElementTopWith(targetEl, referenceEl) {
             const targetPane = targetEl?.closest('.pane-content');
