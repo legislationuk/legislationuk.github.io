@@ -1139,6 +1139,52 @@
             });
         }
 
+        function alignElementTopAndShow(targetEl, referenceEl, smooth = true) {
+            const refPane = referenceEl?.closest('.pane-content');
+            const targetPane = targetEl?.closest('.pane-content');
+            if (!refPane || !targetPane) return;
+
+            const refPaneRect = refPane.getBoundingClientRect();
+            const refRect = referenceEl.getBoundingClientRect();
+
+            // 1. Ensure referenceEl's top is visible inside refPane (with optional 16px top breathing room)
+            const padding = 16;
+            const isRefTopVisible =
+                refRect.top >= refPaneRect.top &&
+                refRect.top <= refPaneRect.bottom - padding;
+
+            let finalRefScreenTop = refRect.top;
+
+            if (!isRefTopVisible) {
+                const desiredRefScreenTop = refPaneRect.top + padding;
+                const refScrollDelta = refRect.top - desiredRefScreenTop;
+                const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
+                const nextRefScrollTop = Math.max(0, Math.min(maxRefScroll, refPane.scrollTop + refScrollDelta));
+
+                // Predict the exact screen Y where referenceEl.top will land after scrolling
+                const actualRefDelta = nextRefScrollTop - refPane.scrollTop;
+                finalRefScreenTop = refRect.top - actualRefDelta;
+
+                refPane.scrollTo({
+                    top: nextRefScrollTop,
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+            }
+
+            // 2. Scroll targetPane so targetEl.top aligns with finalRefScreenTop
+            const targetRect = targetEl.getBoundingClientRect();
+            const targetScrollDelta = targetRect.top - finalRefScreenTop;
+
+            targetPane.scrollTo({
+                top: targetPane.scrollTop + targetScrollDelta,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+        }
+
+        // Usage:
+        // showAndAlignElements(ewHeadingEl, niHeadingEl);
+
+
         function sectionID(e) {
             return e.querySelector("[id]")?.id;
         }
@@ -1189,7 +1235,7 @@
             const targetPane = targetEl.closest('.pane-content');
             if (targetPane) {
                 if (currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
-                    alignElementTopWith(targetEl, currentHoveredEl);
+                    alignElementTopAndShow(targetEl, currentHoveredEl);
                 } else {
                     const paneRect = targetPane.getBoundingClientRect();
                     const elRect = targetEl.getBoundingClientRect();
