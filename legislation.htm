@@ -215,6 +215,10 @@
             text-decoration: underline;
         }
 
+        .nrrw-span {
+            display: none;
+        }
+
         @media (max-width: 768px) and (orientation: portrait) {
             .layout-container {
                 grid-template-columns: minmax(0, 1fr);
@@ -249,6 +253,14 @@
             #footer-status {
                 display: none;
             }
+
+            .nrrw-gone {
+                display: none;
+            }
+
+            .nrrw-span {
+                display: inline;
+            }
         }
     </style>
 </head>
@@ -258,7 +270,7 @@
         <!-- Top Left Pane: England & Wales -->
         <section class="pane pane-left" aria-label="England and Wales Draft Conversion Practices Bill">
             <header class="pane-header">
-                <span>England &amp; Wales: Conversion Practices Draft Bill</span>
+                <span><span class="nrrw-gone">England &amp; Wales: </span><span class="nrrw-span">EW: </span>Conversion Practices Draft<span class="nrrw-gone"> Bill</span></span>
                 <span class="badge" id="ew-status">Loading...</span>
             </header>
             <div class="pane-content" id="ew-pane">
@@ -269,7 +281,7 @@
         <!-- Top Right Pane: Northern Ireland -->
         <section class="pane pane-right" aria-label="Northern Ireland Conversion Practices Criminalisation Bill">
             <header class="pane-header">
-                <span>Northern Ireland: Conversion Practices (Criminalisation) Bill</span>
+                <span><span class="nrrw-gone">Northern Ireland: </span><span class="nrrw-span">NI: </span>Conversion Practices (Criminalisation)<span class="nrrw-gone"> Bill</span></span>
                 <span class="badge" id="ni-status">Loading...</span>
             </header>
             <div class="pane-content" id="ni-pane">
