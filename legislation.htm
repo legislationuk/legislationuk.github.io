@@ -1065,6 +1065,13 @@
             }
         });
 
+        document.querySelectorAll('.pane-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.closest('.pane')?.querySelector('.pane-content');
+                content?.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
 
         document.getElementById("reload-btn").addEventListener("click", loadAllBills);
         window.addEventListener("DOMContentLoaded", loadAllBills);
