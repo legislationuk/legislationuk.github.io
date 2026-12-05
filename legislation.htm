@@ -1123,27 +1123,38 @@
         }
 
 
-        // ['ew-pane', 'ni-pane'].forEach(paneId => {
-        //     const pane = document.getElementById(paneId);
-        //     pane?.addEventListener('scroll', () => {
-        //         const currentId = getCurrentPaneId(pane);
-        //         if (currentId) {
-        //             document.body.dataset[paneId.split("-")[0]] = currentId;
-        //             document.body.dataset.currentId = currentId;
-        //             const newHash = `#${encodeURIComponent(currentId)}`;
-        //             if (window.location.hash !== newHash) {
-        //                 history.replaceState(null, '', newHash);
-        //             }
-        //         } else {
-        //             delete document.body.dataset.currentId;
-        //             if (window.location.hash) {
-        //                 history.replaceState(null, '', window.location.pathname + window.location.search);
-        //             }
-        //         }
-        //     }, { passive: true });
-        // });
+        function alignElementTopWith(targetEl, referenceEl) {
+            const targetPane = targetEl?.closest('.pane-content');
+            if (!targetPane || !referenceEl) return;
 
+            const targetRect = targetEl.getBoundingClientRect();
+            const referenceRect = referenceEl.getBoundingClientRect();
 
+            // Difference between target's current screen Y and reference's screen Y
+            const verticalOffset = targetRect.top - referenceRect.top;
+
+            targetPane.scrollTo({
+                top: targetPane.scrollTop + verticalOffset,
+                behavior: 'smooth'
+            });
+        }
+
+        function sectionID(e) {
+            return e.querySelector("[id]")?.id;
+        }
+
+        function flashElement(el) {
+            el?.animate(
+                [
+                    { backgroundColor: '#fef08a' }, // Bright highlight yellow
+                    { backgroundColor: 'transparent' }
+                ],
+                {
+                    duration: 1200,
+                    easing: 'ease-out'
+                }
+            );
+        }
 
         function syncToConcordance(concordance = CONCORDANCE) {
             // 1. Get the relevant ID from body[data-current-id] or the URL hash (without '#')
@@ -1169,19 +1180,28 @@
             if (!matchingId) return null;
 
             // 3. Locate the matching element and scroll its containing pane to it
-            const targetEl = document.getElementById(matchingId);
+            let targetEl = document.getElementById(matchingId);
             if (!targetEl) return null;
+
+            const section = targetEl.closest(".section");
+            targetEl = section ?? targetEl;
 
             const targetPane = targetEl.closest('.pane-content');
             if (targetPane) {
-                const paneRect = targetPane.getBoundingClientRect();
-                const elRect = targetEl.getBoundingClientRect();
-                const targetTop = targetPane.scrollTop + (elRect.top - paneRect.top);
+                if (currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
+                    alignElementTopWith(targetEl, currentHoveredEl);
+                } else {
+                    const paneRect = targetPane.getBoundingClientRect();
+                    const elRect = targetEl.getBoundingClientRect();
+                    const targetTop = targetPane.scrollTop + (elRect.top - paneRect.top);
 
-                targetPane.scrollTo({ top: targetTop, behavior: 'smooth' });
+                    targetPane.scrollTo({ top: targetTop, behavior: 'smooth' });
+                }
             } else {
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+
+            flashElement(targetEl);
 
             return matchingId;
         }
