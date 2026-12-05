@@ -1197,6 +1197,8 @@
             );
         }
 
+        const mm = window.matchMedia("(max-width: 768px) and (orientation: portrait)");
+
         function syncToConcordance(concordance = CONCORDANCE) {
             // 1. Get the relevant ID from body[data-current-id] or the URL hash (without '#')
             const relevantId =
@@ -1229,7 +1231,8 @@
 
             const targetPane = targetEl.closest('.pane-content');
             if (targetPane) {
-                if (currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
+                
+                if (!mm.matches && currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
                     showAndAlignElements(targetEl, currentHoveredEl);
                 } else {
                     const paneRect = targetPane.getBoundingClientRect();
