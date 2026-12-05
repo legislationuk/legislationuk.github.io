@@ -996,7 +996,7 @@
                 badge.textContent = "Live HTML";
                 container.innerHTML = `
           <div class="status-banner">
-            <strong>Loaded Direct:</strong> Fetched live from official source &bull; 
+            <strong>Loaded:</strong> Fetched live from official source &bull; 
             <a href="${config.url}" target="_blank" rel="noopener noreferrer">Open original page</a>
           </div>
           <div class="bill-body">${extractedHtml}</div>
@@ -1031,8 +1031,8 @@
                 footerStatus.textContent = "Direct fetch blocked or offline; showing cached text.";
             }
 
-            // Assign IDs - really only affects NI
-            assignIds(".bill-body h4");
+            // Assign IDs to headings so we can create a TOC with links
+            assignIds("#ni-pane .bill-body h4");
 
             function doTOC(rootSelector, itemSelector = "[id]") {
                 const root = document.querySelector(rootSelector);
