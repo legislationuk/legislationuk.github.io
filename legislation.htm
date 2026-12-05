@@ -1126,6 +1126,19 @@
         }
 
 
+        function removeContentsList(root = document) {
+            for (const p of root.querySelectorAll('p')) {
+                if (p.textContent.trim() === 'CONTENTS') {
+                    const next = p.nextElementSibling;
+                    if (next && next.tagName === 'OL' && next.querySelectorAll('li').length === 11) {
+                        next.remove();
+                        p.remove();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
 
         async function loadBill(key) {
             const config = BILLS[key];
@@ -1181,11 +1194,17 @@
                 footerStatus.textContent = "Showing cached text.";
             }
 
+            const ew = document.querySelector("#ew-pane .bill-body");
+            const ni = document.querySelector("#ni-pane .bill-body");
+
+            // Remove the existing contents from the NI bill
+            removeContentsList(ni);
+
             // Assign IDs to headings so we can create a TOC with links
             assignIds("#ni-pane .bill-body h4");
 
             // IDs for concordance and memory
-            const ew = document.querySelector("#ew-pane .bill-body");
+
             const tags = [
                 ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]5[)] The question whether conduct amounts to an abuse/i, "abusive"],
                 ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]7[)] “Sexual orientation” has the same meaning/i, "sexual-orientation"],
