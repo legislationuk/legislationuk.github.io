@@ -997,37 +997,43 @@
         };
 
         const CONCORDANCE = [
-            // Core definitions & scope (E&W Clause 1 maps to NI Clauses 4–8)
-            ['meaning-of-conversion-practice-and-related-terms', 'conversion-therapy'],
+            // Clause 1: Specific subsections & custom tags -> Explanatory Notes paragraphs
+            ['healthcare-exclusion', 'en-clause-1-healthcare'],
+            ['healthcare-services', 'en-clause-1-healthcare-def'],
+            ['abusive', 'en-clause-1-abusive'],
+            ['sexual-orientation', 'en-clause-1-sexual-orientation'],
+            ['transgender-identity', 'en-clause-1-transgender-identity'],
 
-            ['abusive', 'coercive-behaviour'], // custom
-            ['meaning-of-conversion-practice-and-related-terms', 'coercive-behaviour'], // standard
+            // Clause 2: Sentence -> Explanatory Notes paragraph
+            ['ew-conversion-sentence', 'en-clause-2-sentence'],
 
-            ['sexual-orientation', 'sexual-orientation-and-gender-identity'], // custom
-            ['transgender-identity', 'sexual-orientation-and-gender-identity'], // custom
-            ['meaning-of-conversion-practice-and-related-terms', 'sexual-orientation-and-gender-identity'], // standard
+            // Clause 3: Sentence -> Explanatory Notes paragraph
+            ['ew-encouraging-sentence', 'en-clause-3-sentence'],
 
-            ['meaning-of-conversion-practice-and-related-terms', 'intent-to-change-or-suppress'],
+            // Main Clauses 1–6 -> Exact GOV.UK Explanatory Notes heading IDs
+            ['meaning-of-conversion-practice-and-related-terms', 'en-clause-1-meaning-of-conversion-practice-and-related-terms'],
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'en-clause-2-offence-of-performing-an-abusive-conversion-practice'],
+            ['offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales', 'en-clause-3-offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales'],
+            ['conversion-practice-protection-orders', 'en-clause-4-conversion-practice-protection-orders'],
+            ['offences-by-bodies-corporate-and-unincorporated-bodies', 'en-clause-5-offences-by-bodies-corporate-and-unincorporated-bodies'],
+            ['short-title-extent-and-commencement', 'en-clause-6-short-title-extent-and-commencement'],
+            ['short-title-extent-and-commencement', 'en-territorial-extent-and-application'],
+            
 
-            // Domestic criminal offences (E&W Clause 2 maps to NI Clauses 1 & 2, plus harm threshold in Clause 8)
-            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-providing-conversion-therapy'],
-            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-engaging-in-coercive-conversion-behaviour'],
-            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'psychological-harm'],
-
-            // Extraterritorial / removal offences (E&W Clause 3 <-> NI Clause 3)
-            ['offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales', 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'],
-
-            // Short title, extent & commencement (E&W Clause 6 <-> NI Clauses 10 & 11)
-            ['short-title-extent-and-commencement', 'commencement'],
-            ['short-title-extent-and-commencement', 'short-title'],
-
-            ['healthcare-services', 'ni-healthcare-services'],
-            ['healthcare-exclusion', 'ni-healthcare-services'],
-
-            ['ew-conversion-sentence', 'ni-therapy-sentence'],
-            ['ew-conversion-sentence', 'ni-coercive-sentence'],
-
-            ['ew-encouraging-sentence', 'ni-removing-sentence'],
+            // Schedule Paragraphs 1–12 -> Exact GOV.UK Explanatory Notes Schedule heading IDs
+            ['power-to-make-conversion-practice-protection-orders', 'en-power-to-make-conversion-practice-protection-orders'],
+            ['applications-and-other-occasions-for-making-orders', 'en-applications-and-other-occasions-for-making-orders'],
+            ['power-to-make-order-in-criminal-proceedings', 'en-power-to-make-order-in-criminal-proceedings'],
+            ['orders-without-notice', 'en-orders-without-notice'],
+            ['variation-and-discharge-of-orders', 'en-variation-and-discharge-of-orders'],
+            ['appeals', 'en-appeals'],
+            ['further-provision-about-appeals', 'en-further-provision-about-appeals'],
+            ['arrest-under-warrant', 'en-arrest-under-warrant'],
+            ['offence-of-breaching-order', 'en-offence-of-breaching-order'],
+            ['contempt-proceedings', 'en-contempt-proceedings'],
+            ['consequential-amendment', 'en-consequential-amendment'],
+            ['interpretation', 'en-interpretation'],
+            ['schedule-conversion-practice-protection-orders', 'en-schedule-conversion-practice-protection-orders'],
         ];
 
         let lastMouseX = -1;
@@ -1460,13 +1466,6 @@
             const ew = document.querySelector("#ew-pane .bill-body");
             const ni = document.querySelector("#ni-pane .bill-body");
 
-            // Remove the existing contents from the NI bill
-            removeContentsList(ni);
-
-            // Assign IDs to headings so we can create a TOC with links
-            assignIds("#ni-pane .bill-body h4");
-            // Don't need assignIds for the EW bill - it's already got IDs for headings
-
             // IDs for concordance and memory
 
             const ewtags = [
@@ -1480,11 +1479,15 @@
             ];
 
             const nitags = [
-                ["[id = 'offence-of-providing-conversion-therapy'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-therapy-sentence"],
-                ["[id = 'offence-of-engaging-in-coercive-conversion-behaviour'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-coercive-sentence"],
-                ["[id = 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'] ~ p", /\(4\) A person guilty of an offence under this section is liable/i, "ni-removing-sentence"], // Not checking start because of source document error
-                ["[id = 'conversion-therapy'] ~ p", /^\(3\) This Act does not apply in respect of therapy/i, "ni-healthcare-services"],
+                ["[id='clause-1-meaning-of-conversion-practice-and-related-terms'] ~ p", /Subsection \(3\) relates to the provision of health care services/i, "en-clause-1-healthcare"],
+                ["[id='clause-1-meaning-of-conversion-practice-and-related-terms'] ~ p", /Subsections \(4\), \(5\) and \(6\)/i, "en-clause-1-abusive"],
+                ["[id='clause-1-meaning-of-conversion-practice-and-related-terms'] ~ p", /Subsection \(7\) defines the term .sexual orientation./i, "en-clause-1-sexual-orientation"],
+                ["[id='clause-1-meaning-of-conversion-practice-and-related-terms'] ~ p", /Subsection \(8\) defines the term .transgender identity./i, "en-clause-1-transgender-identity"],
+                ["[id='clause-1-meaning-of-conversion-practice-and-related-terms'] ~ p", /Subsection \(9\) defines the term .health care services./i, "en-clause-1-healthcare-def"],
+                ["[id='clause-2-offence-of-performing-an-abusive-conversion-practice'] ~ p", /Subsection \(2\) establishes that this offence is triable either-way/i, "en-clause-2-sentence"],
+                ["[id='clause-3-offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales'] ~ p", /Subsection \(6\) establishes that this offence is triable either-way/i, "en-clause-3-sentence"],
             ];
+
 
             function applyTags(root, tags, headingLevel) {
                 for (const [selector, pattern, id] of tags) {
@@ -1505,7 +1508,18 @@
             }
 
             applyTags(ew, ewtags, "h3");
-            applyTags(ni, nitags, "h5");
+            applyTags(ni, nitags, "h4");
+
+
+            function prefixIds(prefix = 'en-', root = document) {
+                root.querySelectorAll('[id]').forEach(el => {
+                    if (el.id && !el.id.startsWith(prefix)) {
+                        el.id = `${prefix}${el.id}`;
+                    }
+                });
+            }
+
+            prefixIds("en-", ni);
 
             function doTOC(rootSelector, itemSelector = "[id]") {
                 const root = document.querySelector(rootSelector);
