@@ -965,6 +965,14 @@
             // Short title, extent & commencement (E&W Clause 6 <-> NI Clauses 10 & 11)
             ['short-title-extent-and-commencement', 'commencement'],
             ['short-title-extent-and-commencement', 'short-title'],
+
+            ['healthcare-services', 'ni-healthcare-services'],
+            ['healthcare-exclusion', 'ni-healthcare-services'],
+
+            ['ew-conversion-sentence', 'ni-therapy-sentence'],
+            ['ew-conversion-sentence', 'ni-coercive-sentence'],
+
+            ['ew-encouraging-sentence', 'ni-removing-sentence'],
         ];
 
         let lastMouseX = -1;
@@ -1113,13 +1121,6 @@
                 const link = document.createElement('a');
                 link.href = `#${el.id}`;
                 link.textContent = text;
-
-                // // Smooth-scroll inside scrollable panes (like your 2-over-1 layout)
-                // link.addEventListener('click', (e) => {
-                //     e.preventDefault();
-                //     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                //     history.replaceState(null, '', `#${el.id}`);
-                // });
 
                 li.appendChild(link);
                 list.appendChild(li);
@@ -1409,34 +1410,54 @@
 
             // Assign IDs to headings so we can create a TOC with links
             assignIds("#ni-pane .bill-body h4");
+            // Don't need assignIds for the EW bill - it's already got IDs for headings
 
             // IDs for concordance and memory
 
-            const tags = [
+            const ewtags = [
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^\(3\) Conduct which/i, "healthcare-exclusion"],
                 ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^\(4\) Subsections \(5\) and \(6\) apply for determining whether conduct/i, "abusive"],
                 ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]7[)] “Sexual orientation” has the same meaning/i, "sexual-orientation"],
                 ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]8[)] The circumstances in which an individual has a transgender identity/i, "transgender-identity"],
-                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]9[)] In subsection \(3\) “health care services” means/i, "healthcare-services"]
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]9[)] In subsection \(3\) “health care services” means/i, "healthcare-services"],
+                ["[id = 'offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual'] ~ p", /^\(2\) A person guilty of an offence under this section is liable/i, "ew-conversion-sentence"],
+                ["[id = 'offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales'] ~ p", /^\(6\) A person guilty of an offence under this section is liable/i, "ew-encouraging-sentence"],
+            ];
+            
+            const nitags = [
+                ["[id = 'offence-of-providing-conversion-therapy'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-therapy-sentence"],
+                ["[id = 'offence-of-engaging-in-coercive-conversion-behaviour'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-coercive-sentence"],
+                ["[id = 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'] ~ p", /\(4\) A person guilty of an offence under this section is liable/i, "ni-removing-sentence"], // Not checking start because of source document error
+                ["[id = 'conversion-therapy'] ~ p", /^\(3\) This Act does not apply in respect of therapy/i, "ni-healthcare-services"],
             ];
 
-            for (const tag of tags) {
-                const a = findAllByRegExp(tag[0], tag[1], ew);
-                if (a.length) {
-                    const e = a[0];
-                    e.id = tag[2];
-                    const h = document.createElement("h3");
-                    h.classList.add("hidden");
-                    h.innerText = e.id;
-                    e.before(h);
+            function applyTags(root, tags, headingLevel) {
+                for (const [selector, pattern, id] of tags) {
+                    const matches = findAllByRegExp(selector, pattern, root);
+                    if (matches.length) {
+                        const element = matches[0];
 
+                        // Give the original document element the ID
+                        element.id = id;
+
+                        // Create a heading so that the structurising function recognises the section
+                        const heading = document.createElement(headingLevel);
+                        heading.classList.add("hidden");
+                        heading.innerText = id;
+                        element.before(heading);
+                    }
                 }
             }
+
+            applyTags(ew, ewtags, "h3");
+            applyTags(ni, nitags, "h5");
 
             function doTOC(rootSelector, itemSelector = "[id]") {
                 const root = document.querySelector(rootSelector);
                 const toc = createTOC(root, itemSelector);
                 root.before(toc);
             }
+
             doTOC("#ni-pane .bill-body");
             doTOC("#ew-pane .bill-body", "h1,h2[id]");
 
