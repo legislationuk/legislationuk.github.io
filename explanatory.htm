@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversion Practices Bills: England &amp; Wales vs Northern Ireland</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            font-family: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.55;
+            color: #1a1a1a;
+            background-color: #e5e7eb;
+        }
+
+        .layout-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: 95vh 5vh;
+            grid-template-rows: 95dvh 5dvh;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        .pane {
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .pane-left {
+            border-right: 2px solid #cbd5e1;
+        }
+
+        .pane-header {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pane-header span.badge {
+            background-color: #334155;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .pane-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .pane-bottom {
+            grid-column: 1 / -1;
+            background-color: #f8fafc;
+            border-top: 2px solid #cbd5e1;
+            padding: 0.25rem 1.25rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #475569;
+            overflow-y: auto;
+        }
+
+        .status-banner {
+            background-color: #f1f5f9;
+            border-left: 4px solid #0284c7;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        .generated {
+            background-color: #f1f5f9;
+            border-left: 4px solid #0284c7;
+            padding: 0.65rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+
+        .status-banner.fallback {
+            border-left-color: #d97706;
+            background-color: #fffbeb;
+        }
+
+        .pane-content ol,
+        .pane-content ul {
+            padding-left: 1.25rem;
+            margin-bottom: 0.75rem;
+            list-style-type: none;
+        }
+
+        .bill-body {
+            padding-bottom: 80vh;
+        }
+
+        .bill-body h1,
+        .bill-body h2,
+        .bill-body h3 {
+            color: #0f172a;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body h1 {
+            font-size: 1.35rem;
+            margin-top: 0;
+        }
+
+        .bill-body h2 {
+            font-size: 1.05rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .bill-body p,
+        .bill-body li {
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body ol,
+        .bill-body ul {
+            padding-left: 1.25rem;
+            margin-bottom: 0.75rem;
+            list-style-type: none;
+        }
+
+        .bill-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.25rem 0;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            display: block;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .bill-body caption {
+            caption-side: top;
+            text-align: left;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .bill-body th,
+        .bill-body td {
+            border: 1px solid #cbd5e1;
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .bill-body th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .bill-body tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        button {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background-color: #1e293b;
+        }
+
+        .pane-bottom a,
+        .bill-body a {
+            color: #0284c7;
+            text-decoration: none;
+        }
+
+        .pane-bottom a:hover,
+        .bill-body a:hover {
+            text-decoration: underline;
+        }
+
+        .section.is-hovered {
+            background-color: hsl(210, 40%, 93%);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .nrrw-span {
+            display: none;
+        }
+
+        @media (max-width: 768px) and (orientation: portrait) {
+            .layout-container {
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-rows: 47.5vh 47.5vh 5vh;
+                grid-template-rows: 47.5dvh 47.5dvh 5dvh;
+            }
+
+            .pane-left {
+                border-right: none;
+                border-bottom: 2px solid #cbd5e1;
+            }
+
+            .pane-header {
+                padding: 0.5rem 0.9rem;
+                font-size: 0.85rem;
+            }
+
+            .pane-content {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .pane-bottom {
+                flex-direction: column;
+                justify-content: center;
+                align-items: flex-start;
+                font-size: 0.75rem;
+                padding: 0.35rem 0.9rem;
+                gap: 0.25rem;
+            }
+
+            #footer-status {
+                display: none;
+            }
+
+            .nrrw-gone {
+                display: none;
+            }
+
+            .nrrw-span {
+                display: inline;
+            }
+
+
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout-container">
+        <!-- Top Left Pane: England & Wales -->
+        <section class="pane pane-left" aria-label="England and Wales Draft Conversion Practices Bill">
+            <header class="pane-header">
+                <span><span class="nrrw-gone">England &amp; Wales: </span><span class="nrrw-span">EW:
+                    </span>Conversion Practices Draft<span class="nrrw-gone"> Bill</span></span>
+                <span class="badge" id="ew-status">Loading...</span>
+            </header>
+            <div class="pane-content" id="ew-pane">
+                <p>Attempting direct fetch from GOV.UK...</p>
+            </div>
+        </section>
+
+        <!-- Top Right Pane: Northern Ireland -->
+        <section class="pane pane-right" aria-label="Northern Ireland Conversion Practices Criminalisation Bill">
+            <header class="pane-header">
+                <span><span class="nrrw-gone">Northern Ireland: </span><span class="nrrw-span">NI:
+                    </span>Conversion Practices (Criminalisation)<span class="nrrw-gone"> Bill</span></span>
+                <span class="badge" id="ni-status">Loading...</span>
+            </header>
+            <div class="pane-content" id="ni-pane">
+                <p>Attempting direct fetch from NI Assembly...</p>
+            </div>
+        </section>
+
+        <!-- Bottom 10% Pane -->
+        <footer class="pane-bottom" aria-label="Legislative Comparison Footer">
+            <div id="footer-status">Initializing direct bill loader...</div>
+            <div class="controls">
+                <button type="button" id="reload-btn">Reload</button>
+                <span>
+                    Sources:
+                    <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill"
+                        target="_blank" rel="noopener noreferrer">GOV.UK</a> |
+                    <a href="https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/"
+                        target="_blank" rel="noopener noreferrer">NI Assembly</a>
+                </span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const BILLS = {
+            ew: {
+                url: "https://www.gov.uk/government/publications/draft-conversion-practices-bill/conversion-practices-draft-bill",
+                selectors: [".govspeak", "main article", "main"],
+                containerId: "ew-pane",
+                badgeId: "ew-status",
+                fallbackHtml: `
+          <p>A Bill to create new offences in relation to the carrying out of abusive conversion practices on individuals; to make provision for conversion practice protection orders: and for connected purposes.</p>
+
+<p>Be it enacted by the King’s most Excellent Majesty, by and with the advice and consent of the Lords Spiritual and Temporal, and Commons, in this present Parliament assembled, and by the authority of the same, as follows:—</p>
+
+<h2 id="meaning-of-conversion-practice-and-related-terms">1. Meaning of “conversion practice” and related terms</h2>
+
+<p>(1) This section has effect for the purposes of this Act.</p>
+
+<p>(2) “Conversion practice” means (subject to subsection (3)) any conduct carried out by a person towards an individual with the intention of—</p>
+
+<ul>
+  <li>(a) causing the individual—
+    <ul>
+      <li>(i) to have or not to have,</li>
+      <li>(ii) to believe that they have or do not have,</li>
+    </ul>
+  </li>
+</ul>
+
+<p>a sexual orientation or a particular sexual orientation; or</p>
+
+<ul>
+  <li>(b) causing the individual—
+    <ul>
+      <li>(i) to have or not to have,</li>
+      <li>(ii) to believe that they have or do not have,</li>
+    </ul>
+  </li>
+</ul>
+
+<p>a transgender identity or a particular transgender identity.</p>
+
+<p>(3) Conduct which—</p>
+
+<ul>
+  <li>(a) is carried out by a person towards an individual with such an intention, but</li>
+  <li>(b) is carried out in the course of providing health care services to the individual concerned,</li>
+</ul>
+
+<p>is not a conversion practice unless the person acts in a way that falls far below the standards reasonably expected of a person in their position.</p>
+
+<p>(4) Subsections (5) and (6) apply for determining whether conduct involved in a conversion practice carried out on an individual amounts to an abuse of the individual (and so is an “abusive conversion practice”).</p>
+
+<p>(5) The question whether conduct amounts to an abuse of the individual is a question of fact to be determined by reference to all the circumstances of the case, including in particular the nature of the conduct.</p>
+
+<p>(6) In assessing the nature of the conduct, consideration is to be given (among other things) to the question whether it involves any of the following—</p>
+
+<ul>
+  <li>(a) words or behaviour of a sexual nature;</li>
+  <li>(b) violent or threatening words or behaviour;</li>
+  <li>(c) controlling or coercive words or behaviour;</li>
+  <li>(d) use of economic pressure;</li>
+  <li>(e) use of psychological or emotional pressure.</li>
+</ul>
+
+<p>(7) “Sexual orientation” has the same meaning as in Equality Act 2010 (see section 12(1)).</p>
+
+<p>(8) The circumstances in which an individual has a transgender identity include (but are not limited to) where—</p>
+
+<ul>
+  <li>(a) the individual is undergoing, is proposing to undergo or has undergone a process of gender reassignment,</li>
+  <li>(b) the individual is transsexual,</li>
+  <li>(c) the individual identifies as neither male nor female or as not solely male or female.</li>
+</ul>
+
+<p>(9) In subsection (3) “health care services” means—</p>
+
+<ul>
+  <li>(a) all forms of health care services provided for individuals, whether relating to physical or mental health, and</li>
+  <li>(b) procedures that are similar to forms of medical or surgical care but are not provided in connection with a medical condition.</li>
+</ul>
+
+<h2 id="offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual">2. Offence of carrying out an abusive conversion practice on an individual</h2>
+
+<p>(1) A person commits an offence if the person carries out an abusive conversion practice on an individual which causes—</p>
+
+<ul>
+  <li>(a) serious harm to the individual’s physical or mental health, or</li>
+  <li>(b) serious alarm or distress to the individual which has a substantial adverse effect on their usual day-to-day activities.</li>
+</ul>
+
+<p>(2) A person guilty of an offence under this section is liable—</p>
+
+<ul>
+  <li>(a) on summary conviction, to imprisonment for a term not exceeding the general limit in a magistrates’ court, to a fine or to both;</li>
+  <li>(b) on conviction on indictment, to imprisonment for a term not exceeding 5 years, to a fine or to both.</li>
+</ul>
+
+<h2 id="offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales">3. Offence of encouraging or assisting an abusive conversion practice performed outside England and Wales</h2>
+
+<p>(1) A United Kingdom person commits an offence if —</p>
+
+<ul>
+  <li>(a) the person carries out conduct in England and Wales that is capable of encouraging or assisting the carrying out by another person, outside England and Wales, of an abusive conversion practice on a United Kingdom individual which is likely to cause—
+    <ul>
+      <li>(i) serious harm to the individual’s physical or mental health, or</li>
+      <li>(ii) serious alarm or distress to the individual which has a substantial adverse effect on their usual day-to-day activities; and</li>
+    </ul>
+  </li>
+  <li>(b) the person intends to encourage or assist the carrying out of an abusive conversion practice on the individual.</li>
+</ul>
+
+<p>(2) A person is not to be taken to have intended to encourage or assist the carrying out of an abusive conversion practice on an individual merely because it was a foreseeable consequence of the conduct in question that it would encourage or assist the performance of such a practice.</p>
+
+<p>(3) An offence under this section may be committed whether or not a conversion practice is in fact carried out, outside England and Wales, on a qualifying individual.</p>
+
+<p>(4) In this section—</p>
+
+<ul>
+  <li>(a) “United Kingdom person” means a United Kingdom individual or a body incorporated or constituted under the law of any part of the United Kingdom;</li>
+  <li>(b) “United Kingdom individual” means an individual who is a United Kingdom national or is habitually resident in the United Kingdom.</li>
+</ul>
+
+<p>(5) In subsection (4)(b), “United Kingdom national” means an individual who is—</p>
+
+<ul>
+  <li>(a) a British citizen, a British overseas territories citizen, a British National (Overseas) or a British Overseas citizen,</li>
+  <li>(b) a person who under the British Nationality Act 1981 is a British subject, or</li>
+  <li>(c) a British protected person within the meaning of that Act.</li>
+</ul>
+
+<p>(6) A person guilty of an offence under this section is liable—</p>
+
+<ul>
+  <li>(a) on summary conviction, to imprisonment for a term not exceeding the general limit in a magistrates’ court, to a fine or to both;</li>
+  <li>(b) on conviction on indictment, to imprisonment for a term not exceeding 5 years, to a fine or to both.</li>
+</ul>
+
+<h2 id="conversion-practice-protection-orders">4. Conversion practice protection orders</h2>
+
+<p>The Schedule to this Act makes provision about conversion practice protection orders.</p>
+
+<h2 id="offences-by-bodies-corporate-and-unincorporated-bodies">5. Offences by bodies corporate and unincorporated bodies</h2>
+
+<p>(1) This section applies if an offence under this Act is committed by a body within subsection (3).</p>
+
+<p>(2) If a person who is, or is purporting to act as, a relevant officer of the body authorises or permits, participates in, or fails to take all reasonable steps to prevent the commission of the offence, that person also commits the offence.</p>
+
+<p>(3) The bodies within this subsection are those specified in the first column of the following table; and “relevant officer”, in relation to such a body, means a person acting in a capacity specified in the corresponding entry in the second column.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Body</th>
+      <th scope="col">“Relevant officer”</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A company.</td>
+      <td>A director, manager, secretary or similar officer.</td>
+    </tr>
+    <tr>
+      <td>A partnership.</td>
+      <td>A partner.</td>
+    </tr>
+    <tr>
+      <td>A body corporate (other than a company) or unincorporated body whose affairs are managed by a governing body.</td>
+      <td>A member of the governing body.</td>
+    </tr>
+    <tr>
+      <td>A body corporate (other than a company) or unincorporated body whose affairs are managed by its members.</td>
+      <td>A member.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="short-title-extent-and-commencement">6. Short title, extent and commencement</h2>
+
+<p>(1) This Act may be cited as the Conversion Practices Act 2026.</p>
+
+<p>(2) This Act extends to England and Wales only.</p>
+
+<p>(3) This Act comes into force at the end of the period of two months beginning with the day on which it is passed.</p>
+
+<h2 id="schedule-conversion-practice-protection-orders">Schedule: Conversion practice protection orders</h2>
+
+<h3 id="power-to-make-conversion-practice-protection-orders">Power to make conversion practice protection orders</h3>
+
+<p>1&nbsp;</p>
+
+<p>(1) The court may make an order (a “conversion practice protection order”) for the purposes of—</p>
+
+<ul>
+  <li>(a) protecting an individual against abusive conversion practices (whether performed in England and Wales or elsewhere) that are likely to cause—
+    <ul>
+      <li>(i) serious harm to the individual’s physical or mental health, or</li>
+      <li>(ii) serious alarm or distress to the individual which has a substantial adverse effect on their ability to carry out normal day-to-day activities</li>
+    </ul>
+  </li>
+  <li>(b) protecting the victim of an offence under section 2 or 3 which has already been (or is being) committed.</li>
+</ul>
+
+<p>(2) In deciding whether to exercise its powers under this paragraph and, if so, in what manner, the court must have regard to all the circumstances, including the need to secure the health, safety and well-being of the individual to be protected.</p>
+
+<p>(3) A conversion practice protection order may contain—</p>
+
+<ul>
+  <li>(a) such prohibitions, restrictions or requirements, and</li>
+  <li>(b) such other terms,</li>
+</ul>
+
+<p>as the court considers appropriate for the purposes of the order.</p>
+
+<p>(4) The terms of a conversion practice protection order may relate to conduct outside England and Wales as well as (or instead of) conduct within England and Wales.</p>
+
+<p>(5) The order must specify the period for which it will be in force.</p>
+
+<h3 id="applications-and-other-occasions-for-making-orders">Applications and other occasions for making orders</h3>
+
+<p>2&nbsp;</p>
+
+<p>(1) The court may make a conversion practice protection order—</p>
+
+<ul>
+  <li>(a) on an application being made to it, or</li>
+  <li>(b) without an application being made to it but in the circumstances mentioned in sub-paragraph (5).</li>
+</ul>
+
+<p>(2) An application may be made by—</p>
+
+<ul>
+  <li>(a) the individual who is to be protected by the order,</li>
+  <li>(b) a chief officer of police, or</li>
+  <li>(c) a local authority.</li>
+</ul>
+
+<p>(3) An application may be made by any other person with the leave of the court.</p>
+
+<p>(4) In deciding whether to grant leave, the court must have regard to all the circumstances including—</p>
+
+<ul>
+  <li>(a) the applicant’s connection with the individual to be protected;</li>
+  <li>(b) the applicant’s knowledge of the circumstances of the individual.</li>
+</ul>
+
+<p>(5) The circumstances in which the court may make an order without an application being made are where—</p>
+
+<ul>
+  <li>(a) any other family proceedings are before the court (“the current proceedings”),</li>
+  <li>(b) the court considers that a conversion practice protection order should be made to protect an individual (whether or not a party to the current proceedings), and</li>
+  <li>(c) a person who would be a respondent to any proceedings for a conversion practice protection order is a party to the current proceedings.</li>
+</ul>
+
+<p>(6) In&nbsp; this paragraph—</p>
+
+<p>“chief officer of police” means—</p>
+
+<ul>
+  <li>(a) the chief constable of a police force maintained under <a rel="external" href="https://www.legislation.gov.uk/ukpga/1996/16/section/2">section 2</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1996/16/contents">Police Act 1996</a> (police forces in England and Wales outside London);</li>
+  <li>(b) the Commissioner of Police of the Metropolis;</li>
+  <li>(c) the Commissioner of Police for the City of London;</li>
+  <li>(d) the chief constable of the British Transport Police;</li>
+  <li>(e) the chief constable of the Ministry of Defence Police;&nbsp;</li>
+</ul>
+
+<p>“family proceedings” means—</p>
+
+<ul>
+  <li>(a) proceedings in the family court, or</li>
+  <li>(b) proceedings in the Family Division of the High Court which are business assigned, by or under section 61 of (and Schedule 1 to) the Senior Courts Act 1981, to that Division of the High Court and no other;</li>
+</ul>
+
+<p>“local authority” means—</p>
+
+<ul>
+  <li>(a) a county council;</li>
+  <li>(b) a metropolitan district council;</li>
+  <li>(c) a non-metropolitan district council for an area for which there is no county council;</li>
+  <li>(d) a London borough council;</li>
+  <li>(e) the Common Council of the City of London (in their capacity as a local authority);</li>
+  <li>(f) a county borough council.</li>
+</ul>
+
+<h3 id="power-to-make-order-in-criminal-proceedings">Power to make order in criminal proceedings</h3>
+
+<p>3&nbsp;</p>
+
+<p>The court before which there are criminal proceedings in England and Wales for a conversion practice offence may make a conversion practice protection order (without an application being made to it) if—</p>
+
+<ul>
+  <li>(a) the court considers that a conversion practice protection order should be made to protect an individual (whether or not the victim of the offence in relation to the criminal proceedings), and</li>
+  <li>(b) a person who would be a respondent to any proceedings for a conversion practice protection order is a defendant in the criminal proceedings.</li>
+</ul>
+
+<h3 id="orders-without-notice">Orders without notice</h3>
+
+<p>4</p>
+
+<p>(1) The court may, in any case where it is just and convenient to do so, make a conversion practice protection order even though the respondent has not been given such notice of the proceedings as would otherwise be required by rules of court.</p>
+
+<p>(2) In deciding whether to exercise its powers under sub-paragraph (1) the court must have regard to all the circumstances including—</p>
+
+<ul>
+  <li>(a) the risk to the individual to be protected, or to another individual, of becoming the victim of an abusive conversion practice likely to cause serious harm, alarm or distress, if the order is not made immediately,</li>
+  <li>(b) whether it is likely that an applicant will be deterred or prevented from pursuing an application if an order is not made immediately, and</li>
+  <li>(c) whether there is reason to believe that—
+    <ul>
+      <li>(i) the respondent is aware of the proceedings but is deliberately evading service, and</li>
+      <li>(ii) the delay involved in effecting substituted service will cause serious prejudice to the individual to be protected or (if different) an applicant.</li>
+    </ul>
+  </li>
+</ul>
+
+<p>(3) The court must give the respondent an opportunity to make representations about an order made by virtue of sub-paragraph (1).</p>
+
+<p>(4) The opportunity must be—</p>
+
+<ul>
+  <li>(a) as soon as just and convenient, and</li>
+  <li>(b) at a hearing of which notice has been given to all the parties in accordance with rules of court.</li>
+</ul>
+
+<h3 id="variation-and-discharge-of-orders">Variation and discharge of orders</h3>
+
+<p>5</p>
+
+<p>(1) The court may vary or discharge a conversion practice protection order on an application by—</p>
+
+<ul>
+  <li>(a) any party to the proceedings for the order or, in the case of an order made in criminal proceedings, the prosecution or defendant,</li>
+  <li>(b) the individual being protected by the order (if not a party to the proceedings for the order), or</li>
+  <li>(c) any person affected by the order.</li>
+</ul>
+
+<p>(2) In addition, the court may vary or discharge a conversion practice protection order made by virtue of paragraph 2(1)(b) even though no application under sub-paragraph (1) has been made.</p>
+
+<p>(3) Paragraph 4 applies to a variation of a conversion practice protection order as it applies to the making of such an order (and references in that paragraph to the making of a conversion practice protection order are to be read accordingly).</p>
+
+<h3 id="appeals">Appeals</h3>
+
+<p>6</p>
+
+<p>(1) A person listed in sub-paragraph (2) may appeal against any decision of the court on an application for a conversion practice protection order under paragraph 2 (to the extent that it would not otherwise be so appealable).</p>
+
+<p>(2) The listed persons for the purposes of sub-paragraph (1) are—</p>
+
+<ul>
+  <li>(a) the individual for whose protection the order was sought,</li>
+  <li>(b) (if a different person) the person who applied for the order, and</li>
+  <li>(c) where the court made a conversion practice protection order under paragraph 2(1)(a) the person against whom it was made.</li>
+</ul>
+
+<p>(3) A person against whom a conversion practice protection order is made under paragraph 2(1)(b) may appeal against the making of the order (to the extent it would not otherwise be so appealable).</p>
+
+<p>(4) A person listed in sub-paragraph (5) may appeal against any decision of the court under paragraph 6 in relation to a conversion practice protection order (to the extent it would not otherwise be so appealable).</p>
+
+<p>(5) The listed persons for the purposes of sub-paragraph (4) are—</p>
+
+<ul>
+  <li>(a) any party to the proceedings for the order or, in the case of an order made in criminal proceedings, the prosecution or defendant, and</li>
+  <li>(b) the individual being protected by the order (if not a party to the proceedings for the order).</li>
+</ul>
+
+<p>(6) An appeal arising under this paragraph—</p>
+
+<ul>
+  <li>(a) in the case of a decision made by a magistrates’ court, is to be made to the Crown Court;</li>
+  <li>(b) in the case of a decision made by the Crown Court, is to be made to the Court of Appeal.</li>
+</ul>
+
+<p>For the powers of the Crown Court or Court of Appeal on such an appeal, see paragraph 7.</p>
+
+<p>(7) If, in the case of an appeal arising under this paragraph in respect of a decision made by the family court or the High Court, the person making the appeal was not a party to the proceedings in that court, the person is to be treated for the purposes of that appeal as if the person had been a party to those proceedings.</p>
+
+<p>(8) For further provision about appeals, see (in particular)—</p>
+
+<ul>
+  <li>(a) <a rel="external" href="https://www.legislation.gov.uk/ukpga/1984/42/section/31K">section 31K</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1984/42/contents">Matrimonial and Family Proceedings Act 1984</a> (appeals from the family court),</li>
+  <li>(b) <a rel="external" href="https://www.legislation.gov.uk/ukpga/1981/54/section/16">section 16(1)</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1981/54/contents">Senior Courts Act 1981</a> (appeals from the High Court),</li>
+  <li>(c) <a rel="external" href="https://www.legislation.gov.uk/ukpga/1984/28/section/77">section 77</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1984/28/contents">County Courts Act 1984</a> (appeals from the county court),</li>
+  <li>(d) <a rel="external" href="https://www.legislation.gov.uk/ukpga/1980/43/section/108">section 108(3)</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1980/43/contents">Magistrates’ Courts Act 1980</a> (appeals against orders made on conviction in a magistrates’ court),</li>
+  <li>(e) <a rel="external" href="https://www.legislation.gov.uk/ukpga/1968/19/section/50">section 50(1)</a> of the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1968/19/contents">Criminal Appeal Act 1968</a> (appeals against orders made on conviction in the Crown Court), and</li>
+  <li>(f) rules of court.</li>
+</ul>
+
+<h3 id="further-provision-about-appeals">Further provision about appeals</h3>
+
+<p>7</p>
+
+<p>(1) Sub-paragraph (2) applies to—</p>
+
+<ul>
+  <li>(a) an appeal made to the Crown Court by virtue of paragraph 4(1);</li>
+  <li>(b) an appeal made to the Court of Appeal by virtue of paragraph 5(6)(b).</li>
+</ul>
+
+<p>(2) On such an appeal the Crown Court or the Court of Appeal (as the case may be) may, on a review of the decision appealed against—</p>
+
+<ul>
+  <li>(a) confirm, vary or revoke any part of the decision;</li>
+  <li>(b) refer the matter back to the court that made the decision with a direction to reconsider and make a new decision in accordance with its ruling;</li>
+  <li>(c) make any order which the court that made the decision appealed against could have made;</li>
+  <li>(d) make any incidental or consequential orders that appear to it to be just.</li>
+</ul>
+
+<h3 id="arrest-under-warrant">Arrest under warrant</h3>
+
+<p>8</p>
+
+<p>(1) An interested party may apply to the relevant judge for the issue of a warrant for the arrest of a person if the interested party considers that the person has failed to comply with a conversion practice protection order or is otherwise in contempt of court in relation to such an order.</p>
+
+<p>(2) The relevant judge must not issue a warrant on an application under sub-paragraph (1) unless—</p>
+
+<ul>
+  <li>(a) the application is substantiated on oath, and</li>
+  <li>(b) the relevant judge has reasonable grounds for believing that the person to be arrested has failed to comply with the order or is otherwise in contempt of court in relation to the order.</li>
+</ul>
+
+<p>(3) In this paragraph “interested party”, in relation to a conversion practice protection order, means—</p>
+
+<ul>
+  <li>(a) the individual being protected by the order,</li>
+  <li>(b) (if a different person) the person who applied for the order, or</li>
+  <li>(c) any other person with the leave of the relevant judge.</li>
+</ul>
+
+<h3 id="offence-of-breaching-order">Offence of breaching order</h3>
+
+<p>9</p>
+
+<p>(1) A person who is the subject of a conversion practice order commits an offence if the person, without reasonable excuse, fails to comply with the order.</p>
+
+<p>(2) In the case of a conversion practice protection order made by virtue of paragraph 3(1), a person can be guilty of an offence under this paragraph only in respect of conduct at a time when the person was aware of the existence of the order.</p>
+
+<p>(3) Where a person is convicted of an offence under this paragraph in respect of any conduct, the conduct is not punishable as a contempt of court.</p>
+
+<p>(4) A person cannot be convicted of an offence under this paragraph in respect of any conduct which has been punished as a contempt of court.</p>
+
+<p>(5) A person guilty of an offence under this paragraph is liable—</p>
+
+<ul>
+  <li>(a) on summary conviction, to imprisonment for a term not exceeding the general limit in a magistrates’ court, to a fine or to both;</li>
+  <li>(b) on conviction on indictment, to imprisonment for a term not exceeding 2 years, to a fine or to both.</li>
+</ul>
+
+<h3 id="contempt-proceedings">Contempt proceedings</h3>
+
+<p>10</p>
+
+<p>The powers of the court in relation to contempt of court arising out of a person’s failure to comply with a conversion practice protection order, or otherwise in connection with such an order, may be exercised by the relevant judge.</p>
+
+<h3 id="consequential-amendment">Consequential amendment</h3>
+
+<p>11</p>
+
+<p>In <a rel="external" href="https://www.legislation.gov.uk/ukpga/1981/54/schedule/1/paragraph/3">paragraph 3</a> of <a rel="external" href="https://www.legislation.gov.uk/ukpga/1981/54/schedule/1">schedule 1</a> to the <a rel="external" href="https://www.legislation.gov.uk/ukpga/1981/54/contents">Senior Courts Act 1981</a> (matters assigned to the Family Division of the High Court), after sub-paragraph (ha) insert—</p>
+
+<p>“(hb) all proceedings under the Schedule to the Conversion Practices Act 2026;”.</p>
+
+<h3 id="interpretation">Interpretation</h3>
+
+<p>12</p>
+
+<p>In this Schedule—</p>
+
+<p>“conversion practice protection order” means an order made under paragraph 1(1);</p>
+
+<p>“the court” means—</p>
+
+<ul>
+  <li>(a) where the power to make a conversion practice protection order is exercisable under paragraph 1, the High Court or the family court;</li>
+  <li>(b) where the power to make a conversion practice protection order is exercisable by a court in criminal proceedings under paragraph 2, that court;</li>
+</ul>
+
+<p>“relevant judge”, in relation to a conversion practice protection order, means—</p>
+
+<ul>
+  <li>(a) where the order was made by the High Court, a judge of that court;</li>
+  <li>(b) where the order was made by the family court, a judge of that court;</li>
+  <li>(c) where the order was made by a court in criminal proceedings under paragraph 2 —
+    <ul>
+      <li>(i) a judge of that court (which includes, in the case of criminal proceedings in a magistrates’ court, a justice of the peace), or</li>
+      <li>(ii) a judge of the High Court or of the family court.</li>
+    </ul>
+  </li>
+</ul>
+        `
+            },
+            ni: {
+                url: "https://www.niassembly.gov.uk/assembly-business/legislation/2022-2027-mandate/primary-legislation-bills-22-27-mandate/conversion-practices-criminalisation-bill/bill---as-introduced/",
+                selectors: [".bill-text", ".content-area", "main", "article"],
+                containerId: "ni-pane",
+                badgeId: "ni-status",
+                fallbackHtml: `
+<h1>Conversion Practices (Criminalisation) Bill</h1>
+
+    
+
+
+<h2>As Intoduced</h2>
+
+    
+
+
+
+
+
+    
+
+
+
+
+<p style="text-align: center;">CONTENTS</p>
+<ol>
+<li style="text-align: left;">Offence of providing conversion therapy</li>
+<li style="text-align: left;">Offence of engaging in coercive conversion behaviour</li>
+<li style="text-align: left;">Offence of removing a person from Northern Ireland for the purposes of conversion practices</li>
+<li style="text-align: left;">Conversion therapy</li>
+<li style="text-align: left;">Coercive behaviour</li>
+<li style="text-align: left;">Sexual orientation and gender identity</li>
+<li style="text-align: left;">Intent to change or suppress</li>
+<li style="text-align: left;">Psychological harm</li>
+<li style="text-align: left;">No right to claim trial by jury</li>
+<li style="text-align: left;">Commencement</li>
+<li style="text-align: left;">Short title</li>
+</ol>
+<p style="text-align: center;">A</p>
+<h3 style="text-align: center;">BILL</h3>
+<p style="text-align: center;">TO</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>Criminalise conversion practices.</p>
+<p>BE IT ENACTED by being passed by the Northern Ireland Assembly and assented to by His Majesty as follows:</p>
+<h4>Offence of providing conversion therapy</h4>
+<p><strong>1.</strong>—(1) A person commits an offence if—</p>
+<p style="margin-left: 30px;">(a) the person provides or carries out conversion therapy in relation to another person (“the victim”),</p>
+<p style="margin-left: 30px;">(b) the person has the intent of changing or suppressing the sexual orientation or gender identity of the victim, and (c) the victim suffers physical or psychological harm as a consequence of the therapy.</p>
+<p>(2) It is a defence for the person to show that the therapy was reasonable in the particular circumstances.</p>
+<p>(3) It is not a defence that the victim consented to the therapy.</p>
+<p>(4) A person guilty of an offence under this section is liable—</p>
+<p style="margin-left: 30px;">(a) on summary conviction, to imprisonment for a term not exceeding 12 months or a fine not exceeding the statutory maximum (or both),</p>
+<p style="margin-left: 30px;">(b) on conviction on indictment, to imprisonment for a term not exceeding two years or a fine (or both).</p>
+<h4>Offence of engaging in coercive conversion behaviour</h4>
+<p><strong>2.</strong>—(1) A person commits an offence if—</p>
+<p style="margin-left: 30px;">(a) the person engages in coercive behaviour in relation to another person (“the victim”),</p>
+<p style="margin-left: 30px;">(b) the person has the intent of changing or suppressing the sexual orientation or gender identity of the victim, and</p>
+<p style="margin-left: 30px;">(c) the victim suffers physical or psychological harm as a consequence of the behaviour.</p>
+<p>(2) It is a defence for the person to show that the coercive behaviour was reasonable in the particular circumstances.</p>
+<p>(3) It is not a defence that the victim consented to the coercive behaviour.</p>
+<p>(4) A person guilty of an offence under this section is liable—</p>
+<p style="margin-left: 30px;">(a) on summary conviction, to imprisonment for a term not exceeding 12 months or a fine not exceeding the statutory maximum (or both),</p>
+<p style="margin-left: 30px;">(b) on conviction on indictment, to imprisonment for a term not exceeding two years or a fine (or both).</p>
+<h4>Offence of removing a person from Northern Ireland for the purposes of conversion practices</h4>
+<p><strong> 3.</strong>—(1) A person commits an offence if the person, in relation to another person (“the victim”)—</p>
+<p style="margin-left: 30px;">(a) causes the victim to leave Northern Ireland, or facilitates them leaving, for the purposes of being subject to conversion therapy or coercive behaviour,</p>
+<p style="margin-left: 30px;">(b) has the intent that the therapy or behaviour has the effect of changing or suppressing the sexual orientation or gender identity of the victim, and</p>
+<p style="margin-left: 30px;">(c) is reckless as to whether the victim suffers physical or psychological harm as a consequence of the therapy or behaviour.</p>
+<p>(2) It is a defence for the person to show that their actions were reasonable in the particular circumstances.</p>
+<p>(3) It is not a defence that the victim consented to leaving Northern Ireland. (4) A person guilty of an offence under this section is liable—</p>
+<p style="margin-left: 30px;">(a) on summary conviction, to imprisonment for a term not exceeding 12 months or a fine not exceeding the statutory maximum (or both),</p>
+<p style="margin-left: 30px;">(b) on conviction on indictment, to imprisonment for a term not exceeding two years or a fine (or both).</p>
+<h4>Conversion therapy</h4>
+<p><strong> 4.</strong>—(1) In this Act, a person provides or carries out conversion therapy if the person provides or carries out any of the following—</p>
+<p style="margin-left: 30px;">(a) counselling or any form of talking therapy,</p>
+<p style="margin-left: 30px;">(b) coaching or instruction,</p>
+<p style="margin-left: 30px;">(c) a treatment, or purported treatment.</p>
+<p>(2) It is immaterial if the therapy is provided free of charge or for payment.</p>
+<p>(3) This Act does not apply in respect of therapy provided or carried out—</p>
+<p style="margin-left: 30px;">(a) by an individual registered by, or subject to regulation by, any of the following regulatory bodies—</p>
+<p style="margin-left: 60px;">(i) the General Medical Council,</p>
+<p style="margin-left: 60px;">(ii) the Health and Care Professions Council,</p>
+<p style="margin-left: 60px;">(iii) the General Pharmaceutical Council, or</p>
+<p style="margin-left: 60px;">(iv) the Pharmaceutical Society of Northern Ireland, and</p>
+<p style="margin-left: 30px;">(b) in accordance with the standards and code of ethics of that regulatory body that apply at the time the therapy is carried out or provided.</p>
+<p>(4) The Department of Health may, by order, amend subsection (3)(a) by adding, removing, or modifying a reference to a regulatory body.</p>
+<p>(5) The Department of Health may only make the order if a draft of it has been laid before, and approved by resolution of, the Assembly.</p>
+<p>(6) In this section “regulatory body” has the same meaning as in section 25 of the National Health Service Reform and Health Care Professions Act 2002.</p>
+<h4>Coercive behaviour</h4>
+<p><strong> 5.</strong>—(1) In this Act, coercive behaviour means—</p>
+<p style="margin-left: 30px;">(a) behaviour directed at the victim that is violent,</p>
+<p style="margin-left: 30px;">(b) behaviour directed at the victim that is threatening,</p>
+<p style="margin-left: 30px;">(c) controlling, regulating or monitoring the victim’s day-to-day activities,</p>
+<p style="margin-left: 30px;">(d) depriving or restricting the victim’s freedom of action, or</p>
+<p style="margin-left: 30px;">(e) making the victim feel frightened, humiliated, degraded, punished or intimidated.</p>
+<p>(2) Coercive behaviour does not include failure to do a thing.</p>
+<p>(3) Coercive behaviour—</p>
+<p style="margin-left: 30px;">(a) means behaviour on two or more occasions,</p>
+<p style="margin-left: 30px;">(b) may include—</p>
+<p style="margin-left: 60px;">(i) the same behaviour on a number of occasions, or</p>
+<p style="margin-left: 60px;">(ii) different behaviour on different occasions.</p>
+<h4>Sexual orientation and gender identity</h4>
+<p><strong> 6.</strong>—(1) In this Act, a reference to a victim’s sexual orientation or gender identity includes—</p>
+<p style="margin-left: 30px;">(a) what the victim considers it to be, and</p>
+<p style="margin-left: 30px;">(b) what the person considers it to be.</p>
+<p>(2) A reference to a victim’s sexual orientation includes the victim having no sexual orientation towards other persons.</p>
+<h4>Intent to change or suppress</h4>
+<p><strong>7.</strong>—(1) For the purposes of this Act, there is no intent to change or suppress sexual orientation or gender identity if—</p>
+<p style="margin-left: 30px;">(a) there is no intent to direct a victim towards a particular sexual orientation or gender identity,</p>
+<p style="margin-left: 30px;">(b) the intent is solely to express beliefs or opinions, without directing a victim towards a particular sexual orientation or gender identity, or</p>
+<p style="margin-left: 30px;">(c) the intent is to affirm a sexual orientation or gender identity which the victim considers is, or may be, their sexual orientation or gender identity.</p>
+<p>(2) For the purposes of determining whether there is an intent to change or suppress sexual orientation or gender identity, it is immaterial whether the conversion therapy or coercive behaviour changes, suppresses, or is capable of changing or suppressing, the victim’s sexual orientation or gender identity.</p>
+<h4>Psychological harm</h4>
+<p><strong>8.</strong> In this Act, psychological harm includes fear, alarm or distress.</p>
+<h4>No right to claim trial by jury</h4>
+<p><strong> 9.</strong> In Article 29(1) of the Magistrates' Courts (Northern Ireland) Order 1981 (right to claim trial by jury for certain summary offences), after sub-paragraph (s) insert—</p>
+<p style="margin-left: 60px;">“(t) section 1, 2 or 3 of the Conversion Practices (Criminalisation) Act (Northern Ireland) 2026.”.</p>
+<h4>Commencement</h4>
+<p><strong> 10.</strong> This Act comes into operation at the end of the period of 12 months after the date it receives Royal Assent.</p>
+<h4>Short title</h4>
+<p><strong>11.</strong> This Act may be cited as the Conversion Practices (Criminalisation) Act (Northern Ireland) 2026.</p>
+        `
+            }
+        };
+
+        const CONCORDANCE = [
+            // Core definitions & scope (E&W Clause 1 maps to NI Clauses 4–8)
+            ['meaning-of-conversion-practice-and-related-terms', 'conversion-therapy'],
+
+            ['abusive', 'coercive-behaviour'], // custom
+            ['meaning-of-conversion-practice-and-related-terms', 'coercive-behaviour'], // standard
+
+            ['sexual-orientation', 'sexual-orientation-and-gender-identity'], // custom
+            ['transgender-identity', 'sexual-orientation-and-gender-identity'], // custom
+            ['meaning-of-conversion-practice-and-related-terms', 'sexual-orientation-and-gender-identity'], // standard
+
+            ['meaning-of-conversion-practice-and-related-terms', 'intent-to-change-or-suppress'],
+
+            // Domestic criminal offences (E&W Clause 2 maps to NI Clauses 1 & 2, plus harm threshold in Clause 8)
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-providing-conversion-therapy'],
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'offence-of-engaging-in-coercive-conversion-behaviour'],
+            ['offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual', 'psychological-harm'],
+
+            // Extraterritorial / removal offences (E&W Clause 3 <-> NI Clause 3)
+            ['offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales', 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'],
+
+            // Short title, extent & commencement (E&W Clause 6 <-> NI Clauses 10 & 11)
+            ['short-title-extent-and-commencement', 'commencement'],
+            ['short-title-extent-and-commencement', 'short-title'],
+
+            ['healthcare-services', 'ni-healthcare-services'],
+            ['healthcare-exclusion', 'ni-healthcare-services'],
+
+            ['ew-conversion-sentence', 'ni-therapy-sentence'],
+            ['ew-conversion-sentence', 'ni-coercive-sentence'],
+
+            ['ew-encouraging-sentence', 'ni-removing-sentence'],
+        ];
+
+        let lastMouseX = -1;
+        let lastMouseY = -1;
+        let currentHoveredEl = undefined;
+        let downMouseX = -1;
+        let downMouseY = -1;
+
+        function updateHoveredSection(pane) {
+            let x = lastMouseX;
+            let y = lastMouseY;
+
+            const paneTarget = (() => {
+                if (pane !== undefined) {
+                    const rect = pane.getBoundingClientRect();
+                    const paneX = rect.left + rect.width / 2;
+                    const paneY = rect.top + rect.height / 3;
+                    return document.elementFromPoint(paneX, paneY);
+                }
+            })();
+
+            const target = document.elementFromPoint(x, y) ?? paneTarget;
+            const section = target?.closest('.section');
+
+            if (section !== currentHoveredEl) {
+                currentHoveredEl?.classList.remove('is-hovered');
+                section?.classList.add('is-hovered');
+                currentHoveredEl = section ?? undefined;
+            }
+
+            if (currentHoveredEl !== undefined) {
+                const current = currentHoveredEl.querySelector("[id]")?.id;
+                if (current !== undefined) {
+                    document.body.dataset.currentId = current;
+
+                    const newHash = `#${encodeURIComponent(current)}`;
+                    if (window.location.hash !== newHash) {
+                        history.replaceState(null, '', newHash);
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            updateHoveredSection();
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            downMouseX = lastMouseX;
+            downMouseY = lastMouseY;
+            updateHoveredSection();
+        }, { passive: true });
+
+        ['ew-pane', 'ni-pane'].forEach(paneId => {
+            const pane = document.getElementById(paneId);
+            pane?.addEventListener('scroll', () => { updateHoveredSection(pane); }, { passive: true });
+            pane?.addEventListener('click', (e) => {
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                updateHoveredSection();
+
+                const diffX = Math.abs(lastMouseX - downMouseX);
+                const diffY = Math.abs(lastMouseY - downMouseY);
+
+                // Only trigger if the mouse moved less than 5 pixels
+                if (diffX < 5 && diffY < 5) {
+                    if (currentHoveredEl) {
+                        syncToConcordance();
+                    }
+                }
+            }, { passive: true });
+        });
+
+        function findAllByRegExp(selector, regex, root = document) {
+            // Clone regex without the 'g' flag so .test() doesn't advance lastIndex between elements
+            const safeRegex = new RegExp(regex.source, regex.flags.replace('g', ''));
+
+            const candidates = Array.from(root.querySelectorAll(selector));
+            return candidates
+                .filter(el => safeRegex.test(el.textContent.trim()));
+        }
+
+        function sanitizeAndExtract(htmlString, selectors) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlString, "text/html");
+
+            doc.querySelectorAll("script, style, nav, header, footer, form, iframe, noscript").forEach(el => el.remove());
+
+            for (const selector of selectors) {
+                const match = doc.querySelector(selector);
+                if (match && match.textContent.trim().length > 200) {
+                    return match.innerHTML;
+                }
+            }
+            return doc.body ? doc.body.innerHTML : htmlString;
+        }
+
+        function assignIds(selector, root = document) {
+            const usedIds = new Set(
+                Array.from(document.querySelectorAll('[id]'), el => el.id)
+            );
+
+            root.querySelectorAll(selector).forEach((h4, index) => {
+                // Convert text to lowercase, replace non-alphanumeric chars with hyphens, and trim edges
+                let baseSlug = h4.textContent
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')                   // Decompose accented characters (e.g., é -> e)
+                    .replace(/[\u0300-\u036f]/g, '')    // Strip accent marks
+                    .replace(/[^a-z0-9]+/g, '-')        // Replace spaces/punctuation with single hyphens
+                    .replace(/^-+|-+$/g, '');           // Remove leading or trailing hyphens
+
+                // Fallback if the heading contains only symbols or is empty
+                if (!baseSlug) {
+                    baseSlug = `heading-${index + 1}`;
+                }
+
+                // Ensure uniqueness across the page (e.g., "section-1", "section-1-2")
+                let uniqueId = baseSlug;
+                let counter = 2;
+                while (usedIds.has(uniqueId)) {
+                    uniqueId = `${baseSlug}-${counter}`;
+                    counter++;
+                }
+
+                h4.id = uniqueId;
+                usedIds.add(uniqueId);
+            });
+        }
+
+        function createTOC(root = document, selector = '[id]') {
+            const nav = document.createElement('nav');
+            nav.setAttribute('aria-label', 'Table of Contents');
+
+            const list = document.createElement('ul');
+
+            root.querySelectorAll(selector).forEach(el => {
+                const text = el.textContent.trim();
+                if (!el.id || !text) return;
+
+                const li = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = `#${el.id}`;
+                link.textContent = text;
+
+                li.appendChild(link);
+                list.appendChild(li);
+            });
+
+            nav.appendChild(list);
+            nav.classList.add("generated");
+            return nav;
+        }
+
+        function alignElementTopWith(targetEl, referenceEl) {
+            const targetPane = targetEl?.closest('.pane-content');
+            if (!targetPane || !referenceEl) return;
+
+            const targetRect = targetEl.getBoundingClientRect();
+            const referenceRect = referenceEl.getBoundingClientRect();
+
+            // Difference between target's current screen Y and reference's screen Y
+            const verticalOffset = targetRect.top - referenceRect.top;
+
+            targetPane.scrollTo({
+                top: targetPane.scrollTop + verticalOffset,
+                behavior: 'smooth'
+            });
+        }
+
+        function showAndAlignElements(targetEl, referenceEl, smooth = true, margin = 16) {
+            const refPane = referenceEl?.closest('.pane-content');
+            const targetPane = targetEl?.closest('.pane-content');
+            if (!refPane || !targetPane) return;
+
+            const refPaneRect = refPane.getBoundingClientRect();
+            const refRect = referenceEl.getBoundingClientRect();
+            const targetPaneRect = targetPane.getBoundingClientRect();
+            const targetRect = targetEl.getBoundingClientRect();
+
+            const maxRefScroll = refPane.scrollHeight - refPane.clientHeight;
+            const maxTargetScroll = targetPane.scrollHeight - targetPane.clientHeight;
+
+            // 1. Calculate initial scroll needed to bring referenceEl into view with margin
+            let refScrollDelta = 0;
+
+            if (refRect.top - margin < refPaneRect.top) {
+                refScrollDelta = (refRect.top - margin) - refPaneRect.top;
+            } else if (refRect.bottom + margin > refPaneRect.bottom) {
+                const neededForBottom = (refRect.bottom + margin) - refPaneRect.bottom;
+                const maxBeforeTopClips = (refRect.top - margin) - refPaneRect.top;
+                refScrollDelta = Math.min(neededForBottom, Math.max(0, maxBeforeTopClips));
+            }
+
+            let nextRefScrollTop = Math.max(0, Math.min(maxRefScroll, refPane.scrollTop + refScrollDelta));
+            let actualRefDelta = nextRefScrollTop - refPane.scrollTop;
+            let finalRefScreenTop = refRect.top - actualRefDelta;
+
+            // 2. Check if targetEl (aligned at finalRefScreenTop) overflows targetPane's bottom
+            const projectedTargetBottom = finalRefScreenTop + targetRect.height;
+
+            if (projectedTargetBottom + margin > targetPaneRect.bottom) {
+                // How much further up we want to pull both elements
+                const desiredLift = (projectedTargetBottom + margin) - targetPaneRect.bottom;
+
+                // Cap the lift so neither element gets pushed past its top margin
+                const maxRefLift = (finalRefScreenTop - margin) - refPaneRect.top;
+                const maxTargetLift = (finalRefScreenTop - margin) - targetPaneRect.top;
+                // Also cap by how much scroll room refPane actually has left below
+                const maxRefScrollRoom = maxRefScroll - nextRefScrollTop;
+
+                const lift = Math.max(0, Math.min(desiredLift, maxRefLift, maxTargetLift, maxRefScrollRoom));
+
+                if (lift > 0) {
+                    nextRefScrollTop += lift;
+                    actualRefDelta += lift;
+                    finalRefScreenTop -= lift;
+                }
+            }
+
+            // 3. Apply the final scroll to refPane
+            if (actualRefDelta !== 0) {
+                refPane.scrollTo({
+                    top: nextRefScrollTop,
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+            }
+
+            // 4. Scroll targetPane so targetEl.top aligns with the adjusted finalRefScreenTop
+            const targetScrollDelta = targetRect.top - finalRefScreenTop;
+            const nextTargetScrollTop = Math.max(0, Math.min(maxTargetScroll, targetPane.scrollTop + targetScrollDelta));
+
+            targetPane.scrollTo({
+                top: nextTargetScrollTop,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+        }
+
+
+
+        function sectionID(e) {
+            return e.querySelector("[id]")?.id;
+        }
+
+        function flashElement(el) {
+            el?.animate(
+                [
+                    { backgroundColor: '#fef08a' }, // Bright highlight yellow
+                    { backgroundColor: 'transparent' }
+                ],
+                {
+                    duration: 1800,
+                    easing: 'ease-out'
+                }
+            );
+        }
+
+        const mm = window.matchMedia("(max-width: 768px) and (orientation: portrait)");
+
+        function syncToConcordance(concordance = CONCORDANCE) {
+            // 1. Get the relevant ID from body[data-current-id] or the URL hash (without '#')
+            const relevantId =
+                document.body.dataset.currentId ||
+                decodeURIComponent(window.location.hash.replace(/^#/, ''));
+
+            if (!relevantId) return null;
+
+            // 2. Look up the relevant ID in the concordance (either EW -> NI or NI -> EW)
+            let matchingId = null;
+            for (const [ewId, niId] of concordance) {
+                if (ewId === relevantId) {
+                    matchingId = niId;
+                    break;
+                }
+                if (niId === relevantId) {
+                    matchingId = ewId;
+                    break;
+                }
+            }
+
+            if (!matchingId) return null;
+
+            // 3. Locate the matching element and scroll its containing pane to it
+            let targetEl = document.getElementById(matchingId);
+            if (!targetEl) return null;
+
+            const section = targetEl.closest(".section");
+            targetEl = section ?? targetEl;
+
+            const targetPane = targetEl.closest('.pane-content');
+            if (targetPane) {
+
+                if (!mm.matches && currentHoveredEl && sectionID(currentHoveredEl) === relevantId) {
+                    showAndAlignElements(targetEl, currentHoveredEl);
+                } else {
+                    const paneRect = targetPane.getBoundingClientRect();
+                    const elRect = targetEl.getBoundingClientRect();
+                    const targetTop = targetPane.scrollTop + (elRect.top - paneRect.top);
+
+                    targetPane.scrollTo({ top: targetTop, behavior: 'smooth' });
+                }
+            } else {
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            flashElement(targetEl);
+
+            return matchingId;
+        }
+
+
+        function removeContentsList(root = document) {
+            for (const p of root.querySelectorAll('p')) {
+                if (p.textContent.trim() === 'CONTENTS') {
+                    const next = p.nextElementSibling;
+                    if (next && next.tagName === 'OL' && next.querySelectorAll('li').length === 11) {
+                        next.remove();
+                        p.remove();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function wrapSectionsByHeadingLevel(root) {
+            const headingRegex = /^H([1-6])$/;
+
+            // 1. Unwrap any generic <div> or <section> wrappers so headings and paragraphs are flat siblings
+            root.querySelectorAll('div, section').forEach(wrapper => {
+                if (wrapper === root) return;
+                while (wrapper.firstChild) {
+                    wrapper.parentNode.insertBefore(wrapper.firstChild, wrapper);
+                }
+                wrapper.remove();
+            });
+
+            // 2. Group flat children into hierarchical section divs
+            const children = Array.from(root.childNodes);
+            const stack = [{ level: 0, container: root }];
+
+            for (const node of children) {
+                // Skip pure whitespace text nodes between top-level blocks
+                if (node.nodeType === Node.TEXT_NODE && !node.nodeValue.trim()) {
+                    node.remove();
+                    continue;
+                }
+
+                const match = node.nodeType === Node.ELEMENT_NODE && node.tagName.match(headingRegex);
+
+                if (match) {
+                    const level = Number(match[1]);
+
+                    while (stack.length > 1 && stack[stack.length - 1].level >= level) {
+                        stack.pop();
+                    }
+
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.classList.add("section");
+                    sectionDiv.classList.add(`section-level-${level}`);
+                    stack[stack.length - 1].container.appendChild(sectionDiv);
+
+                    sectionDiv.appendChild(node);
+                    stack.push({ level, container: sectionDiv });
+                } else {
+                    stack[stack.length - 1].container.appendChild(node);
+                }
+            }
+        }
+
+
+        async function loadBill(key) {
+            const config = BILLS[key];
+            const container = document.getElementById(config.containerId);
+            const badge = document.getElementById(config.badgeId);
+
+            badge.textContent = "Fetching...";
+            container.innerHTML = `<p>Attempting direct fetch from <a href="${config.url}" target="_blank" rel="noopener noreferrer">${config.url}</a>...</p>`;
+
+            try {
+                const response = await fetch(config.url, { mode: "cors" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const html = await response.text();
+                const extractedHtml = sanitizeAndExtract(html, config.selectors);
+
+                badge.textContent = "Live HTML";
+                container.innerHTML = `
+          <div class="status-banner">
+            <strong>Loaded:</strong> Fetched live from official source &bull; 
+            <a href="${config.url}" target="_blank" rel="noopener noreferrer">Open original page</a>
+          </div>
+          <div class="bill-body">${extractedHtml}</div>
+        `;
+
+                return true;
+            } catch (err) {
+                badge.textContent = "Cached";
+                container.innerHTML = `
+          <div class="status-banner fallback">
+            <strong>Cached</strong> &bull; 
+            <a href="${config.url}" target="_blank" rel="noopener noreferrer">Open original page</a>
+          </div>
+          <div class="bill-body">${config.fallbackHtml}</div>
+        `;
+                return false;
+            }
+        }
+
+        async function loadAllBills() {
+            const footerStatus = document.getElementById("footer-status");
+            footerStatus.textContent = "Attempting direct fetch for both bills...";
+
+            const results = await Promise.all([loadBill("ew"), loadBill("ni")]);
+            const liveCount = results.filter(Boolean).length;
+
+            if (liveCount === 2) {
+                footerStatus.textContent = "Both bills loaded directly from official parliamentary URLs.";
+            } else if (liveCount === 1) {
+                footerStatus.textContent = "1 bill loaded directly; 1 showing cached text.";
+            } else {
+                footerStatus.textContent = "Showing cached text.";
+            }
+
+            const ew = document.querySelector("#ew-pane .bill-body");
+            const ni = document.querySelector("#ni-pane .bill-body");
+
+            // Remove the existing contents from the NI bill
+            removeContentsList(ni);
+
+            // Assign IDs to headings so we can create a TOC with links
+            assignIds("#ni-pane .bill-body h4");
+            // Don't need assignIds for the EW bill - it's already got IDs for headings
+
+            // IDs for concordance and memory
+
+            const ewtags = [
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^\(3\) Conduct which/i, "healthcare-exclusion"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^\(4\) Subsections \(5\) and \(6\) apply for determining whether conduct/i, "abusive"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]7[)] “Sexual orientation” has the same meaning/i, "sexual-orientation"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]8[)] The circumstances in which an individual has a transgender identity/i, "transgender-identity"],
+                ["[id = 'meaning-of-conversion-practice-and-related-terms'] ~ p", /^[(]9[)] In subsection \(3\) “health care services” means/i, "healthcare-services"],
+                ["[id = 'offence-of-carrying-out-an-abusive-conversion-practice-on-an-individual'] ~ p", /^\(2\) A person guilty of an offence under this section is liable/i, "ew-conversion-sentence"],
+                ["[id = 'offence-of-encouraging-or-assisting-an-abusive-conversion-practice-performed-outside-england-and-wales'] ~ p", /^\(6\) A person guilty of an offence under this section is liable/i, "ew-encouraging-sentence"],
+            ];
+            
+            const nitags = [
+                ["[id = 'offence-of-providing-conversion-therapy'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-therapy-sentence"],
+                ["[id = 'offence-of-engaging-in-coercive-conversion-behaviour'] ~ p", /^\(4\) A person guilty of an offence under this section is liable/i, "ni-coercive-sentence"],
+                ["[id = 'offence-of-removing-a-person-from-northern-ireland-for-the-purposes-of-conversion-practices'] ~ p", /\(4\) A person guilty of an offence under this section is liable/i, "ni-removing-sentence"], // Not checking start because of source document error
+                ["[id = 'conversion-therapy'] ~ p", /^\(3\) This Act does not apply in respect of therapy/i, "ni-healthcare-services"],
+            ];
+
+            function applyTags(root, tags, headingLevel) {
+                for (const [selector, pattern, id] of tags) {
+                    const matches = findAllByRegExp(selector, pattern, root);
+                    if (matches.length) {
+                        const element = matches[0];
+
+                        // Give the original document element the ID
+                        element.id = id;
+
+                        // Create a heading so that the structurising function recognises the section
+                        const heading = document.createElement(headingLevel);
+                        heading.classList.add("hidden");
+                        heading.innerText = id;
+                        element.before(heading);
+                    }
+                }
+            }
+
+            applyTags(ew, ewtags, "h3");
+            applyTags(ni, nitags, "h5");
+
+            function doTOC(rootSelector, itemSelector = "[id]") {
+                const root = document.querySelector(rootSelector);
+                const toc = createTOC(root, itemSelector);
+                root.before(toc);
+            }
+
+            doTOC("#ni-pane .bill-body", "h1,h2,h3,h4[id]");
+            doTOC("#ew-pane .bill-body", "h1,h2[id]");
+
+            // Give documents structure so we can consider using sticky headers
+            wrapSectionsByHeadingLevel(ew);
+            wrapSectionsByHeadingLevel(ni);
+
+            if (window.location.hash && window.location.hash.length > 1) {
+                window.location = window.location;
+            }
+        }
+
+
+        document.addEventListener('keydown', (e) => {
+            // Ignore keypresses when typing in inputs, textareas, or editable elements
+            if (e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+
+            // Ignore if modifier keys (Ctrl, Cmd, Alt) are held down
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            if (e.key === '1') {
+                document.getElementById('ew-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (e.key === '2') {
+                document.getElementById('ni-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (e.key === 'c') {
+                syncToConcordance();
+            }
+        });
+
+        document.querySelectorAll('.pane-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.closest('.pane')?.querySelector('.pane-content');
+                content?.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+
+        document.getElementById("reload-btn").addEventListener("click", loadAllBills);
+        window.addEventListener("DOMContentLoaded", loadAllBills);
+    </script>
+</body>
+
+</html>
