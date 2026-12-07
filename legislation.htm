@@ -1056,9 +1056,52 @@
             updateHoveredSection();
         }, { passive: true });
 
+        const SCROLL_STORAGE_KEY = `paneScrollPositions:${window.location.pathname}`;
+
+        function savePaneScrollPositions() {
+            const positions = {};
+            ['ew-pane', 'ni-pane'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) positions[id] = el.scrollTop;
+            });
+            try {
+                localStorage.setItem(SCROLL_STORAGE_KEY, JSON.stringify(positions));
+            } catch {
+                // Ignore storage quota or private-browsing errors
+            }
+        }
+
+        function restorePaneScrollPositions() {
+            try {
+                const raw = localStorage.getItem(SCROLL_STORAGE_KEY);
+                if (!raw) return false;
+
+                const positions = JSON.parse(raw);
+                let restored = false;
+
+                ['ew-pane', 'ni-pane'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && typeof positions[id] === 'number' && positions[id] > 0) {
+                        el.scrollTop = positions[id];
+                        restored = true;
+                    }
+                });
+                return restored;
+            } catch {
+                return false;
+            }
+        }
+
+        window.addEventListener('beforeunload', savePaneScrollPositions);
+
+        let scrollSaveTimer;
         ['ew-pane', 'ni-pane'].forEach(paneId => {
             const pane = document.getElementById(paneId);
-            pane?.addEventListener('scroll', () => { updateHoveredSection(pane); }, { passive: true });
+            pane?.addEventListener('scroll', () => {
+                clearTimeout(scrollSaveTimer);
+                scrollSaveTimer = setTimeout(savePaneScrollPositions, 150);
+                updateHoveredSection(pane);
+            }, { passive: true });
             pane?.addEventListener('click', (e) => {
                 lastMouseX = e.clientX;
                 lastMouseY = e.clientY;
@@ -1491,7 +1534,8 @@
             wrapSectionsByHeadingLevel(ew);
             wrapSectionsByHeadingLevel(ni);
 
-            if (window.location.hash && window.location.hash.length > 1) {
+            const restored = restorePaneScrollPositions();
+            if (!restored && window.location.hash && window.location.hash.length > 1) {
                 window.location = window.location;
             }
         }
