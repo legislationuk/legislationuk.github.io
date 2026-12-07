@@ -79,6 +79,13 @@
             gap: 0.5rem;
         }
 
+        .pane-header>span:first-child {
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
         .pane-header span.badge {
             background-color: #334155;
             font-size: 0.75rem;
@@ -311,7 +318,7 @@
         <!-- Top Left Pane: England & Wales -->
         <section class="pane pane-left" aria-label="England and Wales Draft Conversion Practices Bill">
             <header class="pane-header">
-                <span>Conversion Practices Draft<span class="nrrw-gone"> Bill (E&W)</span></span>
+                <span>Conversion Practices<span class="nrrw-gone"> Draft Bill (E&W)</span></span>
                 <span class="badge" id="ew-status">Loading...</span>
             </header>
             <div class="pane-content" id="ew-pane">
