@@ -44,6 +44,33 @@
             background-color: #e5e7eb;
         }
 
+        :root {
+            /* Core Okabe–Ito Palette */
+            --oi-orange: #e69f00;
+            --oi-sky-blue: #56b4e9;
+            --oi-bluish-green: #009e73;
+            --oi-yellow: #f0e442;
+            --oi-blue: #0072b2;
+            --oi-vermilion: #d55e00;
+            --oi-reddish-purple: #cc79a7;
+            --oi-black: #000000;
+
+            /* Soft Tinted Backgrounds (for readable dark text highlights) */
+            --oi-orange-bg: #fcf3de;
+            --oi-sky-blue-bg: #eaf6fd;
+            --oi-bluish-green-bg: #e0f5ef;
+            --oi-yellow-bg: #fdfbe5;
+            --oi-blue-bg: #e0eff7;
+            --oi-vermilion-bg: #fbe9de;
+            --oi-reddish-purple-bg: #f9eff4;
+        }
+
+        .pane-right .pane-header {
+            background-color: var(--oi-bluish-green);
+            /* #0072b2 */
+            color: #ffffff;
+        }
+
         .layout-container {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -348,8 +375,10 @@
                 display: inline;
             }
 
+        }
 
-
+        #reload-btn {
+            display: none;
         }
     </style>
 </head>
