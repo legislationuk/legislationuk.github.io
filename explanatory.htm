@@ -102,7 +102,7 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        .pane-bottom {
+        /* .pane-bottom {
             grid-column: 1 / -1;
             background-color: #f8fafc;
             border-top: 2px solid #cbd5e1;
@@ -115,6 +115,69 @@
             font-size: 0.85rem;
             color: #475569;
             overflow-y: auto;
+        } */
+
+        .pane-bottom {
+            grid-column: 1 / -1;
+            background-color: #f8fafc;
+            border-top: 2px solid #cbd5e1;
+            padding: 0.25rem 1.25rem;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #475569;
+            overflow: visible;
+        }
+
+        .page-menu-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .page-menu-popover {
+            position: absolute;
+            bottom: calc(100% + 6px);
+            right: 0;
+            min-width: 170px;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            padding: 0.25rem;
+            z-index: 1000;
+        }
+
+        .page-menu-popover a {
+            display: block;
+            padding: 0.35rem 0.65rem;
+            color: #0f172a;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .page-menu-popover a:hover {
+            background-color: #f1f5f9;
+            color: #0284c7;
+            text-decoration: none;
+        }
+
+        .page-menu-popover a.is-active {
+            background-color: #f1f5f9;
+            color: #0284c7;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) and (orientation: portrait) {
+            .page-menu-popover {
+                right: auto;
+                left: 0;
+            }
         }
 
         .status-banner {
@@ -349,6 +412,11 @@
                     <a href="https://www.gov.uk/government/publications/draft-conversion-practices-bill/explanatory-notes"
                         target="_blank" rel="noopener noreferrer">Notes</a>
                 </span>
+                <div class="page-menu-wrapper">
+                    <button type="button" id="page-menu-btn" aria-haspopup="true" aria-expanded="false"
+                        title="More pages">...</button>
+                    <div id="page-menu-popover" class="page-menu-popover" hidden></div>
+                </div>
             </div>
         </footer>
     </div>
@@ -1641,6 +1709,57 @@
 
         document.getElementById("reload-btn").addEventListener("click", loadAllBills);
         window.addEventListener("DOMContentLoaded", loadAllBills);
+
+        /////////////////////////
+
+        const PAGES = [
+            ["Explanatory Notes", "explanatory.htm"],
+            ["Northern Ireland Criminalisation Bill", "legislation.htm"]
+        ];
+
+        const pageMenuBtn = document.getElementById('page-menu-btn');
+        const pageMenuPopover = document.getElementById('page-menu-popover');
+
+        if (pageMenuBtn && pageMenuPopover) {
+            const currentPath = window.location.pathname;
+
+            PAGES.forEach(([title, url]) => {
+                const link = document.createElement('a');
+                link.textContent = title;
+                link.href = url;
+
+                const linkPath = new URL(url, window.location.href).pathname;
+                if (linkPath === currentPath) {
+                    link.classList.add('is-active');
+                    link.setAttribute('aria-current', 'page');
+                }
+
+                pageMenuPopover.appendChild(link);
+            });
+
+            pageMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = !pageMenuPopover.hidden;
+                pageMenuPopover.hidden = isOpen;
+                pageMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!pageMenuPopover.hidden && !pageMenuPopover.contains(e.target)) {
+                    pageMenuPopover.hidden = true;
+                    pageMenuBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !pageMenuPopover.hidden) {
+                    pageMenuPopover.hidden = true;
+                    pageMenuBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        /////////////////////////
     </script>
 </body>
 
