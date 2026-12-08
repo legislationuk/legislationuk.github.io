@@ -1719,13 +1719,15 @@
 
         const PAGES = [
             ["Explanatory Notes", "explanatory.htm"],
-            ["Northern Ireland Criminalisation Bill", "legislation.htm"]
+            ["Northern Ireland Criminalisation Bill", "legislation.htm"],
+            ["Impact Assessment", "https://www.gov.uk/government/publications/draft-conversion-practices-bill/draft-final-stage-impact-assessment"],
         ];
 
         const pageMenuBtn = document.getElementById('page-menu-btn');
         const pageMenuPopover = document.getElementById('page-menu-popover');
 
         if (pageMenuBtn && pageMenuPopover) {
+            const currentOrigin = window.location.origin;
             const currentPath = window.location.pathname;
 
             PAGES.forEach(([title, url]) => {
@@ -1733,8 +1735,12 @@
                 link.textContent = title;
                 link.href = url;
 
-                const linkPath = new URL(url, window.location.href).pathname;
-                if (linkPath === currentPath) {
+                const resolvedUrl = new URL(url, window.location.href);
+
+                if (resolvedUrl.origin !== currentOrigin) {
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                } else if (resolvedUrl.pathname === currentPath) {
                     link.classList.add('is-active');
                     link.setAttribute('aria-current', 'page');
                 }
