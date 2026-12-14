@@ -84,18 +84,28 @@
   </div>
 
   <script>
-  // Identical URL normaliser used in sw.js
-function normalizeUrl(urlString) {
-  const url = new URL(urlString, window.location.href);
-  let path = url.pathname
-    .replace(/\/index\.html?$/, '/')
-    .replace(/\.html?$/, '');
-  if (path.length > 1 && path.endsWith('/')) {
-    path = path.slice(0, -1);
+  function normalizeUrl(urlString) {
+    const url = new URL(urlString, window.location.href);
+    let path = url.pathname
+      .replace(/\/index\.html?$/, '/')
+      .replace(/\.html?$/, '');
+    if (path.length > 1 && path.endsWith('/')) {
+      path = path.slice(0, -1);
+    }
+    return url.origin + path;
   }
-  return url.origin + path;
-}
 
+  function getBaseScope() {
+    const currentPath = window.location.pathname;
+    if (/\/offline(\.html?)?$/.test(currentPath)) {
+      return currentPath.replace(/\/offline(\.html?)?$/, '/');
+    }
+    const segments = currentPath.split('/').filter(Boolean);
+    if (window.location.hostname.endsWith('.github.io') && segments.length > 0) {
+      return '/' + segments[0] + '/';
+    }
+    return '/';
+  }
 
   async function renderCachedPages() {
     const listEl = document.getElementById('cached-pages');
@@ -107,12 +117,17 @@ function normalizeUrl(urlString) {
 
     try {
       const cacheNames = await caches.keys();
+      const baseScope = getBaseScope();
+
+      // Exclude both offline.html and 404.html
+      const excludedNormalized = new Set([
+        normalizeUrl(window.location.href),
+        normalizeUrl(baseScope + 'offline.html'),
+        normalizeUrl(baseScope + '404.html')
+      ]);
+
       const pages = [];
       const seenNormalizedUrls = new Set();
-
-      // Normalize the current offline page URL so it always filters itself out
-      const offlineNormalized = normalizeUrl(window.location.href);
-      const offlineFileNormalized = normalizeUrl('./offline.html');
 
       for (const name of cacheNames) {
         const cache = await caches.open(name);
@@ -121,11 +136,9 @@ function normalizeUrl(urlString) {
         for (const req of requests) {
           const normalized = normalizeUrl(req.url);
 
-          // Skip metadata, offline.html itself, and already-listed pages
           if (
             normalized.endsWith('__sw-group-order__') ||
-            normalized === offlineNormalized ||
-            normalized === offlineFileNormalized ||
+            excludedNormalized.has(normalized) ||
             seenNormalizedUrls.has(normalized)
           ) {
             continue;
