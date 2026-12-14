@@ -84,65 +84,85 @@
   </div>
 
   <script>
-    async function renderCachedPages() {
-      const listEl = document.getElementById('cached-pages');
+  // Identical URL normaliser used in sw.js
+function normalizeUrl(urlString) {
+  const url = new URL(urlString, window.location.href);
+  let path = url.pathname
+    .replace(/\/index\.html?$/, '/')
+    .replace(/\.html?$/, '');
+  if (path.length > 1 && path.endsWith('/')) {
+    path = path.slice(0, -1);
+  }
+  return url.origin + path;
+}
 
-      if (!('caches' in window)) {
-        listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
+
+  async function renderCachedPages() {
+    const listEl = document.getElementById('cached-pages');
+
+    if (!('caches' in window)) {
+      listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
+      return;
+    }
+
+    try {
+      const cacheNames = await caches.keys();
+      const pages = [];
+      const seenNormalizedUrls = new Set();
+
+      // Normalize the current offline page URL so it always filters itself out
+      const offlineNormalized = normalizeUrl(window.location.href);
+      const offlineFileNormalized = normalizeUrl('./offline.html');
+
+      for (const name of cacheNames) {
+        const cache = await caches.open(name);
+        const requests = await cache.keys();
+
+        for (const req of requests) {
+          const normalized = normalizeUrl(req.url);
+
+          // Skip metadata, offline.html itself, and already-listed pages
+          if (
+            normalized.endsWith('__sw-group-order__') ||
+            normalized === offlineNormalized ||
+            normalized === offlineFileNormalized ||
+            seenNormalizedUrls.has(normalized)
+          ) {
+            continue;
+          }
+
+          const response = await cache.match(req);
+          const contentType = response?.headers.get('content-type') || '';
+
+          if (contentType.includes('text/html')) {
+            seenNormalizedUrls.add(normalized);
+
+            const html = await response.text();
+            const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+            const label = titleMatch ? titleMatch[1].trim() : new URL(req.url).pathname;
+
+            pages.push({ href: req.url, label });
+          }
+        }
+      }
+
+      if (pages.length === 0) {
+        listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
         return;
       }
 
-      try {
-        const cacheNames = await caches.keys();
-        const pages = [];
-        const seenPaths = new Set();
-
-        for (const name of cacheNames) {
-          const cache = await caches.open(name);
-          const requests = await cache.keys();
-
-          for (const req of requests) {
-            const url = new URL(req.url);
-
-            // Skip internal metadata and offline.html itself
-            if (url.pathname.endsWith('__sw-group-order__') || url.pathname.endsWith('/offline.html')) {
-              continue;
-            }
-
-            const response = await cache.match(req);
-            const contentType = response?.headers.get('content-type') || '';
-
-            // Include only HTML documents
-            if (contentType.includes('text/html') && !seenPaths.has(url.pathname)) {
-              seenPaths.add(url.pathname);
-
-              // Extract the <title> from the cached HTML for a readable link label
-              const html = await response.text();
-              const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-              const label = titleMatch ? titleMatch[1].trim() : url.pathname;
-
-              pages.push({ href: url.pathname, label });
-            }
-          }
-        }
-
-        if (pages.length === 0) {
-          listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
-          return;
-        }
-
-        // Sort alphabetically and render links
-        pages.sort((a, b) => a.label.localeCompare(b.label));
-        listEl.innerHTML = pages
-          .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
-          .join('');
-      } catch (err) {
-        console.error('Failed to read cached pages:', err);
-        listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
-      }
+      pages.sort((a, b) => a.label.localeCompare(b.label));
+      listEl.innerHTML = pages
+        .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
+        .join('');
+    } catch (err) {
+      console.error('Failed to read cached pages:', err);
+      listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
     }
+  }
 
-    renderCachedPages();
-  </script>
+  renderCachedPages();
+</script>
+
 </body>
 </html>
