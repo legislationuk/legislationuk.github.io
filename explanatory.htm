@@ -1774,13 +1774,25 @@
     </script>
     <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      // Use '../sw.js' if this HTML file is inside a subfolder
-      navigator.serviceWorker.register('./sw.js')
-        .catch((err) => console.error('Service Worker registration failed:', err));
+    window.addEventListener('load', async () => {
+      try {
+        // Use '../sw.js' if this HTML file is inside a subfolder
+        await navigator.serviceWorker.register('./sw.js');
+        const registration = await navigator.serviceWorker.ready;
+
+        if (registration.active) {
+          registration.active.postMessage({
+            type: 'CACHE_GROUP',
+            url: window.location.href
+          });
+        }
+      } catch (err) {
+        console.error('Service Worker setup failed:', err);
+      }
     });
   }
 </script>
+
 
 </body>
 
