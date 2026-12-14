@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline — Page Not Available</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem;
+      background: #f8fafc;
+      color: #1e293b;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 0.75rem; text-align: center; }
+    p { color: #475569; line-height: 1.5; margin: 0 0 1.25rem; text-align: center; }
+    h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin: 1.5rem 0 0.75rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1.25rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    li a {
+      display: block;
+      padding: 0.65rem 0.9rem;
+      background: #f1f5f9;
+      color: #0f172a;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    li a:hover { background: #e2e8f0; }
+    .empty { color: #64748b; font-size: 0.95rem; text-align: center; }
+    .actions { text-align: center; }
+    button {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:hover { background: #334155; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>You are currently offline</h1>
+    <p>This page hasn't been downloaded for offline viewing yet.</p>
+
+    <h2>Available Offline Pages</h2>
+    <ul id="cached-pages">
+      <li class="empty">Checking saved pages...</li>
+    </ul>
+
+    <div class="actions">
+      <button onclick="history.back()">Go Back</button>
+    </div>
+  </div>
+
+  <script>
+    async function renderCachedPages() {
+      const listEl = document.getElementById('cached-pages');
+
+      if (!('caches' in window)) {
+        listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
+        return;
+      }
+
+      try {
+        const cacheNames = await caches.keys();
+        const pages = [];
+        const seenPaths = new Set();
+
+        for (const name of cacheNames) {
+          const cache = await caches.open(name);
+          const requests = await cache.keys();
+
+          for (const req of requests) {
+            const url = new URL(req.url);
+
+            // Skip internal metadata and offline.html itself
+            if (url.pathname.endsWith('__sw-group-order__') || url.pathname.endsWith('/offline.html')) {
+              continue;
+            }
+
+            const response = await cache.match(req);
+            const contentType = response?.headers.get('content-type') || '';
+
+            // Include only HTML documents
+            if (contentType.includes('text/html') && !seenPaths.has(url.pathname)) {
+              seenPaths.add(url.pathname);
+
+              // Extract the <title> from the cached HTML for a readable link label
+              const html = await response.text();
+              const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+              const label = titleMatch ? titleMatch[1].trim() : url.pathname;
+
+              pages.push({ href: url.pathname, label });
+            }
+          }
+        }
+
+        if (pages.length === 0) {
+          listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
+          return;
+        }
+
+        // Sort alphabetically and render links
+        pages.sort((a, b) => a.label.localeCompare(b.label));
+        listEl.innerHTML = pages
+          .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
+          .join('');
+      } catch (err) {
+        console.error('Failed to read cached pages:', err);
+        listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
+      }
+    }
+
+    renderCachedPages();
+  </script>
+</body>
+</html>
