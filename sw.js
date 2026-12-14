@@ -81,11 +81,18 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null))))
       .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
       .then((clients) => {
         return Promise.all(clients.map((client) => cacheGroupForUrl(client.url)));
       })
   );
+});
+
+// Backup trigger: ensures first-visit caching even if clients.matchAll() fires early
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CACHE_GROUP') {
+    event.waitUntil(cacheGroupForUrl(event.data.url));
+  }
 });
 
 self.addEventListener('fetch', (event) => {
