@@ -16,7 +16,9 @@ const PAGE_GROUPS = {
 // Normalises URLs by stripping query strings, .html, index.html, and trailing slashes
 function normalizeUrl(urlString) {
   const url = new URL(urlString, self.registration.scope);
-  let path = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  let path = url.pathname
+    .replace(/\/index\.html?$/, '/')
+    .replace(/\.html?$/, '');
   if (path.length > 1 && path.endsWith('/')) {
     path = path.slice(0, -1);
   }
