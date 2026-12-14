@@ -16,6 +16,9 @@ const PAGE_GROUPS = {
     './explanatory.htm',
     './legislation.htm',
   ],
+  "BBC": [
+    './bbc/index.html',
+  ],
 };
 
 // Normalises URLs by stripping query strings, .html/.htm, index.html/index.htm, and trailing slashes
