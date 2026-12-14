@@ -18,7 +18,7 @@
     }
     .card {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       background: #ffffff;
       padding: 2rem;
       border-radius: 12px;
@@ -26,6 +26,21 @@
     }
     h1 { font-size: 1.4rem; margin: 0 0 0.75rem; text-align: center; }
     p { color: #475569; line-height: 1.5; margin: 0 0 1.25rem; text-align: center; }
+    #external-notice {
+      display: none;
+      font-size: 0.9rem;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 1.25rem;
+      text-align: center;
+      word-break: break-all;
+    }
+    #external-notice a {
+      color: inherit;
+      font-weight: 500;
+    }
     h2 {
       font-size: 0.9rem;
       text-transform: uppercase;
@@ -35,17 +50,24 @@
       border-top: 1px solid #e2e8f0;
       padding-top: 1.25rem;
     }
+    .group-section { margin-bottom: 1.25rem; }
+    .group-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 0 0 0.45rem;
+    }
     ul {
       list-style: none;
       padding: 0;
-      margin: 0 0 1.5rem;
+      margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
     li a {
       display: block;
-      padding: 0.65rem 0.9rem;
+      padding: 0.6rem 0.9rem;
       background: #f1f5f9;
       color: #0f172a;
       text-decoration: none;
@@ -55,7 +77,7 @@
     }
     li a:hover { background: #e2e8f0; }
     .empty { color: #64748b; font-size: 0.95rem; text-align: center; }
-    .actions { text-align: center; }
+    .actions { text-align: center; margin-top: 1.5rem; }
     button {
       background: #0f172a;
       color: #ffffff;
@@ -73,10 +95,12 @@
     <h1>You are currently offline</h1>
     <p>This page hasn't been downloaded for offline viewing yet.</p>
 
+    <div id="external-notice"></div>
+
     <h2>Available Offline Pages</h2>
-    <ul id="cached-pages">
-      <li class="empty">Checking saved pages...</li>
-    </ul>
+    <div id="cached-groups">
+      <p class="empty">Checking saved pages...</p>
+    </div>
 
     <div class="actions">
       <button onclick="history.back()">Go Back</button>
@@ -86,7 +110,6 @@
   <script>
     let swScope = window.location.origin + '/';
 
-    // Synchronous URL normaliser matching sw.js
     function normalizeUrl(urlString) {
       const url = new URL(urlString, swScope);
       let path = url.pathname
@@ -98,16 +121,60 @@
       return url.origin + path;
     }
 
+    function formatGroupName(rawKey) {
+      return rawKey
+        .replace(/[-_]+/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    // Safely validates and displays an external URL without innerHTML
+    function renderExternalNotice() {
+      const externalParam = new URLSearchParams(window.location.search).get('external');
+      if (!externalParam) return;
+
+      try {
+        const parsed = new URL(externalParam);
+        // Strictly block javascript:, data:, vbscript:, etc.
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return;
+        }
+
+        const noticeEl = document.getElementById('external-notice');
+        noticeEl.textContent = 'External link unavailable offline: ';
+        noticeEl.appendChild(document.createElement('br'));
+
+        const link = document.createElement('a');
+        link.href = parsed.href;
+        link.rel = 'noopener noreferrer';
+        link.textContent = parsed.href;
+
+        noticeEl.appendChild(link);
+        noticeEl.style.display = 'block';
+      } catch {
+        // Ignore malformed URLs silently
+      }
+    }
+
+    function setEmptyMessage(containerEl, message) {
+      containerEl.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = message;
+      containerEl.appendChild(p);
+    }
+
     async function renderCachedPages() {
-      const listEl = document.getElementById('cached-pages');
+      renderExternalNotice();
+
+      const containerEl = document.getElementById('cached-groups');
 
       if (!('caches' in window)) {
-        listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
+        setEmptyMessage(containerEl, 'Offline cache unavailable in this browser.');
         return;
       }
 
       try {
-        // Resolve the exact Service Worker root scope once at startup
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg && reg.scope) swScope = reg.scope;
@@ -121,6 +188,7 @@
           normalizeUrl('404.html')
         ]);
 
+        let groupManifest = {};
         const pages = [];
         const seenNormalizedUrls = new Set();
 
@@ -130,6 +198,14 @@
 
           for (const req of requests) {
             const normalized = normalizeUrl(req.url);
+
+            if (normalized.endsWith('__sw-groups-manifest__')) {
+              const res = await cache.match(req);
+              if (res) {
+                try { groupManifest = await res.json(); } catch {}
+              }
+              continue;
+            }
 
             const isSystemPage =
               excludedNormalized.has(normalized) ||
@@ -147,26 +223,67 @@
               seenNormalizedUrls.add(normalized);
 
               const html = await response.text();
-              const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-              const label = titleMatch ? titleMatch[1].trim() : new URL(req.url).pathname;
+              const doc = new DOMParser().parseFromString(html, 'text/html');
+              const rawTitle = doc.title ? doc.title.trim() : '';
+              const label = rawTitle || new URL(req.url).pathname;
 
-              pages.push({ href: req.url, label });
+              pages.push({ href: req.url, label, normalized });
             }
           }
         }
 
         if (pages.length === 0) {
-          listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
+          setEmptyMessage(containerEl, 'No pages are saved offline yet.');
           return;
         }
 
-        pages.sort((a, b) => a.label.localeCompare(b.label));
-        listEl.innerHTML = pages
-          .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
-          .join('');
+        const groupedBuckets = new Map();
+        const assignedUrls = new Set();
+
+        for (const [rawGroupName, groupUrls] of Object.entries(groupManifest)) {
+          const groupSet = new Set(groupUrls);
+          const matchingPages = pages.filter((p) => groupSet.has(p.normalized));
+
+          if (matchingPages.length > 0) {
+            matchingPages.sort((a, b) => a.label.localeCompare(b.label));
+            groupedBuckets.set(formatGroupName(rawGroupName), matchingPages);
+            matchingPages.forEach((p) => assignedUrls.add(p.normalized));
+          }
+        }
+
+        const generalPages = pages.filter((p) => !assignedUrls.has(p.normalized));
+        if (generalPages.length > 0) {
+          generalPages.sort((a, b) => a.label.localeCompare(b.label));
+          groupedBuckets.set('General', generalPages);
+        }
+
+        // Render sections safely using DOM APIs
+        containerEl.textContent = '';
+        for (const [heading, groupPages] of groupedBuckets.entries()) {
+          const section = document.createElement('div');
+          section.className = 'group-section';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'group-title';
+          titleEl.textContent = heading;
+          section.appendChild(titleEl);
+
+          const ul = document.createElement('ul');
+          for (const page of groupPages) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = page.href;
+            a.textContent = page.label;
+            li.appendChild(a);
+            ul.appendChild(li);
+          }
+
+          section.appendChild(ul);
+          containerEl.appendChild(section);
+        }
       } catch (err) {
         console.error('Failed to read cached pages:', err);
-        listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
+        setEmptyMessage(containerEl, 'Could not load saved pages.');
       }
     }
 
