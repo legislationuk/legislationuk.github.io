@@ -84,98 +84,93 @@
   </div>
 
   <script>
-  function normalizeUrl(urlString) {
-    const url = new URL(urlString, window.location.href);
-    let path = url.pathname
-      .replace(/\/index\.html?$/, '/')
-      .replace(/\.html?$/, '');
-    if (path.length > 1 && path.endsWith('/')) {
-      path = path.slice(0, -1);
-    }
-    return url.origin + path;
-  }
+    let swScope = window.location.origin + '/';
 
-  function getBaseScope() {
-    const currentPath = window.location.pathname;
-    if (/\/offline(\.html?)?$/.test(currentPath)) {
-      return currentPath.replace(/\/offline(\.html?)?$/, '/');
-    }
-    const segments = currentPath.split('/').filter(Boolean);
-    if (window.location.hostname.endsWith('.github.io') && segments.length > 0) {
-      return '/' + segments[0] + '/';
-    }
-    return '/';
-  }
-
-  async function renderCachedPages() {
-    const listEl = document.getElementById('cached-pages');
-
-    if (!('caches' in window)) {
-      listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
-      return;
-    }
-
-    try {
-      const cacheNames = await caches.keys();
-      const baseScope = getBaseScope();
-
-      // Exclude both offline.html and 404.html
-      const excludedNormalized = new Set([
-        normalizeUrl(window.location.href),
-        normalizeUrl(baseScope + 'offline.html'),
-        normalizeUrl(baseScope + '404.html')
-      ]);
-
-      const pages = [];
-      const seenNormalizedUrls = new Set();
-
-      for (const name of cacheNames) {
-        const cache = await caches.open(name);
-        const requests = await cache.keys();
-
-        for (const req of requests) {
-          const normalized = normalizeUrl(req.url);
-
-          if (
-            normalized.endsWith('__sw-group-order__') ||
-            excludedNormalized.has(normalized) ||
-            seenNormalizedUrls.has(normalized)
-          ) {
-            continue;
-          }
-
-          const response = await cache.match(req);
-          const contentType = response?.headers.get('content-type') || '';
-
-          if (contentType.includes('text/html')) {
-            seenNormalizedUrls.add(normalized);
-
-            const html = await response.text();
-            const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-            const label = titleMatch ? titleMatch[1].trim() : new URL(req.url).pathname;
-
-            pages.push({ href: req.url, label });
-          }
-        }
+    // Synchronous URL normaliser matching sw.js
+    function normalizeUrl(urlString) {
+      const url = new URL(urlString, swScope);
+      let path = url.pathname
+        .replace(/\/index\.html?$/, '/')
+        .replace(/\.html?$/, '');
+      if (path.length > 1 && path.endsWith('/')) {
+        path = path.slice(0, -1);
       }
+      return url.origin + path;
+    }
 
-      if (pages.length === 0) {
-        listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
+    async function renderCachedPages() {
+      const listEl = document.getElementById('cached-pages');
+
+      if (!('caches' in window)) {
+        listEl.innerHTML = '<li class="empty">Offline cache unavailable in this browser.</li>';
         return;
       }
 
-      pages.sort((a, b) => a.label.localeCompare(b.label));
-      listEl.innerHTML = pages
-        .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
-        .join('');
-    } catch (err) {
-      console.error('Failed to read cached pages:', err);
-      listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
+      try {
+        // Resolve the exact Service Worker root scope once at startup
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.scope) swScope = reg.scope;
+        }
+
+        const cacheNames = await caches.keys();
+
+        const excludedNormalized = new Set([
+          normalizeUrl(window.location.href),
+          normalizeUrl('offline.html'),
+          normalizeUrl('404.html')
+        ]);
+
+        const pages = [];
+        const seenNormalizedUrls = new Set();
+
+        for (const name of cacheNames) {
+          const cache = await caches.open(name);
+          const requests = await cache.keys();
+
+          for (const req of requests) {
+            const normalized = normalizeUrl(req.url);
+
+            const isSystemPage =
+              excludedNormalized.has(normalized) ||
+              normalized.endsWith('__sw-group-order__') ||
+              /\/(offline|404)$/.test(normalized);
+
+            if (isSystemPage || seenNormalizedUrls.has(normalized)) {
+              continue;
+            }
+
+            const response = await cache.match(req);
+            const contentType = response?.headers.get('content-type') || '';
+
+            if (contentType.includes('text/html')) {
+              seenNormalizedUrls.add(normalized);
+
+              const html = await response.text();
+              const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+              const label = titleMatch ? titleMatch[1].trim() : new URL(req.url).pathname;
+
+              pages.push({ href: req.url, label });
+            }
+          }
+        }
+
+        if (pages.length === 0) {
+          listEl.innerHTML = '<li class="empty">No pages are saved offline yet.</li>';
+          return;
+        }
+
+        pages.sort((a, b) => a.label.localeCompare(b.label));
+        listEl.innerHTML = pages
+          .map((page) => `<li><a href="${page.href}">${page.label}</a></li>`)
+          .join('');
+      } catch (err) {
+        console.error('Failed to read cached pages:', err);
+        listEl.innerHTML = '<li class="empty">Could not load saved pages.</li>';
+      }
     }
-  }
 
-  renderCachedPages();
-</script>
-
+    renderCachedPages();
+  </script>
 </body>
 </html>
