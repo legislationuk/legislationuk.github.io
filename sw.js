@@ -12,7 +12,7 @@ const GLOBAL_ASSETS = [
 
 // Group-specific pages and assets
 const PAGE_GROUPS = {
-  conversion: [
+  "Conversion Practices": [
     './explanatory.htm',
     './legislation.htm',
   ],
