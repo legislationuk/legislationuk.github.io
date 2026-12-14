@@ -84,9 +84,11 @@
   </div>
 
   <script>
-    // Identical URL normaliser used in sw.js and offline.html
+    let swScope = window.location.origin + '/';
+
+    // Synchronous URL normaliser matching sw.js
     function normalizeUrl(urlString) {
-      const url = new URL(urlString, window.location.href);
+      const url = new URL(urlString, swScope);
       let path = url.pathname
         .replace(/\/index\.html?$/, '/')
         .replace(/\.html?$/, '');
@@ -94,21 +96,6 @@
         path = path.slice(0, -1);
       }
       return url.origin + path;
-    }
-
-    // Helper: determines the base folder path where 404.html / offline.html live
-    function getBaseScope() {
-      const currentPath = window.location.pathname;
-      // If accessed directly via /404.html or /404, use its parent directory; otherwise derive from repo root
-      if (/\/404(\.html?)?$/.test(currentPath)) {
-        return currentPath.replace(/\/404(\.html?)?$/, '/');
-      }
-      // On GitHub Pages project sites (username.github.io/repo/...), the first path segment is the repo
-      const segments = currentPath.split('/').filter(Boolean);
-      if (window.location.hostname.endsWith('.github.io') && segments.length > 0) {
-        return '/' + segments[0] + '/';
-      }
-      return '/';
     }
 
     async function handle404AndRenderCache() {
@@ -120,15 +107,19 @@
       }
 
       try {
+        // Resolve the exact Service Worker root scope once at startup
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.scope) swScope = reg.scope;
+        }
+
         const cacheNames = await caches.keys();
         const requestedNormalized = normalizeUrl(window.location.href);
-        const baseScope = getBaseScope();
 
-        // Excluded system/utility pages (never list offline.html or 404.html)
         const excludedNormalized = new Set([
           requestedNormalized,
-          normalizeUrl(baseScope + 'offline.html'),
-          normalizeUrl(baseScope + '404.html')
+          normalizeUrl('offline.html'),
+          normalizeUrl('404.html')
         ]);
 
         const pages = [];
@@ -141,8 +132,6 @@
           for (const req of requests) {
             const normalized = normalizeUrl(req.url);
 
-            if (normalized.endsWith('__sw-group-order__')) continue;
-
             // 1. Auto-redirect if the requested URL matches a cached .htm / .html / clean URL variant
             if (normalized === requestedNormalized && req.url !== window.location.href) {
               const targetUrl = new URL(req.url);
@@ -152,8 +141,13 @@
               return;
             }
 
-            // 2. Skip excluded utility pages and duplicates
-            if (excludedNormalized.has(normalized) || seenNormalizedUrls.has(normalized)) {
+            // 2. Exclude system/utility pages (offline.html, 404.html, metadata) and duplicates
+            const isSystemPage =
+              excludedNormalized.has(normalized) ||
+              normalized.endsWith('__sw-group-order__') ||
+              /\/(offline|404)$/.test(normalized);
+
+            if (isSystemPage || seenNormalizedUrls.has(normalized)) {
               continue;
             }
 
