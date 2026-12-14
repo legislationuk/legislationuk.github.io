@@ -8,8 +8,8 @@ const GLOBAL_ASSETS = [
 // Group-specific pages and assets
 const PAGE_GROUPS = {
   conversion: [
-    './explanatory.html',
-    './legislation.html',
+    './explanatory.htm',
+    './legislation.htm',
   ],
 };
 
