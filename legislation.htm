@@ -1699,6 +1699,16 @@
 
         /////////////////////////
     </script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      // Use '../sw.js' if this HTML file is inside a subfolder
+      navigator.serviceWorker.register('./sw.js')
+        .catch((err) => console.error('Service Worker registration failed:', err));
+    });
+  }
+</script>
+
 </body>
 
 </html>
