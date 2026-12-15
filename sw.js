@@ -18,6 +18,7 @@ const PAGE_GROUPS = {
   ],
   "BBC": [
     './bbc/index.html',
+    './bbc/bbc.json',
   ],
 };
 
