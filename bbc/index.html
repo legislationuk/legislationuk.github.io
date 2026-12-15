@@ -307,7 +307,7 @@
       z-index: 1000;
       opacity: 0;
       transition: opacity 0.1s ease;
-      max-width: 280px;
+      max-width: 300px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -334,6 +334,15 @@
       border-radius: 50%;
       display: inline-block;
       margin-right: 6px;
+    }
+
+    .tt-badge {
+      font-size: 0.7rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      font-weight: 500;
     }
 
     footer {
@@ -435,7 +444,7 @@
         <div class="chart-header">
           <div>
             <div class="chart-title">3. BBC Income by Source (£ Millions, 1990–2006)</div>
-            <div class="chart-subtitle">Stacked breakdown of Licence Fee, World Service &amp; Commercial revenue (1999 partial)</div>
+            <div class="chart-subtitle">Stacked breakdown of Licence Fee, World Service &amp; Commercial revenue (1999 interpolated)</div>
           </div>
         </div>
         <div class="legend">
@@ -474,7 +483,7 @@
     </main>
 
     <footer>
-      Visualised using the Okabe–Ito colourblind-safe palette. Hover over any chart, click legend items to toggle series, or drag the year slider to cross-filter values.
+      Visualised using the Okabe–Ito colourblind-safe palette. Gaps bounded by known years are linearly interpolated. Hover over any chart, click legend items to toggle series, or drag the year slider to cross-filter values.
     </footer>
   </div>
 
@@ -485,7 +494,6 @@
     const START_YEAR = 1990;
     const END_YEAR = 2026;
     const INCOME_END_YEAR = 2006;
-    const PARTIAL_INCOME_YEAR = 1999;
     const DEFAULT_INFLATION_MULTIPLIER = 1;
 
     const ONE_MILLION = 1_000_000;
@@ -529,6 +537,7 @@
     const SELECTED_BAR_CORNER_RADIUS = 4;
     const SELECTED_BAR_STROKE_WIDTH = 1.2;
     const DEFAULT_BAR_STROKE_WIDTH = 0.6;
+    const INTERPOLATED_BAR_OPACITY = 0.72;
 
     const TOOLTIP_CURSOR_OFFSET_PX = 14;
     const VIEWPORT_EDGE_MARGIN_PX = 10;
@@ -594,40 +603,105 @@
       ]
     };
 
-    // Normalise and merge all series by year using destructuring (1990–2026)
+    /**
+     * Linearly interpolates null values bounded by non-null years.
+     * Leading or trailing nulls (such as 1990–1992 commercial income) remain null.
+     * Returns a Map of year -> { value, isInterpolated }.
+     */
+    function buildInterpolatedSeriesMap(yearValuePairs) {
+      const sorted = [...yearValuePairs].sort(([yearA], [yearB]) => yearA - yearB);
+      const result = new Map();
+
+      sorted.forEach(([year, val], idx) => {
+        if (val !== null && val !== undefined) {
+          result.set(year, { value: val, isInterpolated: false });
+          return;
+        }
+
+        const prevEntry = sorted
+          .slice(0, idx)
+          .reverse()
+          .find(([, candidateVal]) => candidateVal !== null && candidateVal !== undefined);
+
+        const nextEntry = sorted
+          .slice(idx + 1)
+          .find(([, candidateVal]) => candidateVal !== null && candidateVal !== undefined);
+
+        if (prevEntry && nextEntry) {
+          const [prevYear, prevVal] = prevEntry;
+          const [nextYear, nextVal] = nextEntry;
+          const fraction = (year - prevYear) / (nextYear - prevYear);
+          const interpolatedVal = prevVal + fraction * (nextVal - prevVal);
+          result.set(year, { value: interpolatedVal, isInterpolated: true });
+        } else {
+          result.set(year, { value: null, isInterpolated: false });
+        }
+      });
+
+      return result;
+    }
+
+    // Build interpolated lookup maps for every series
     const inflationMap = new Map(rawData.inflationTo2026);
-    const costMap = new Map(rawData.tvlicence.cost.map(([year, colourFee]) => [year, colourFee]));
-    const issuedMap = new Map(rawData.tvlicence.issued);
-    const incomeMap = new Map(
-      rawData.bbc.income.map(([year, licence, world, commercial]) => [year, { licence, world, commercial }])
+    const costSeries = buildInterpolatedSeriesMap(
+      rawData.tvlicence.cost.map(([year, colourFee]) => [year, colourFee])
     );
-    const empMap = new Map(rawData.bbc.employees);
+    const issuedSeries = buildInterpolatedSeriesMap(rawData.tvlicence.issued);
+    const employeesSeries = buildInterpolatedSeriesMap(rawData.bbc.employees);
+
+    const incomeLicenceSeries = buildInterpolatedSeriesMap(
+      rawData.bbc.income.map(([year, licence]) => [year, licence])
+    );
+    const incomeWorldSeries = buildInterpolatedSeriesMap(
+      rawData.bbc.income.map(([year, , world]) => [year, world])
+    );
+    const incomeCommercialSeries = buildInterpolatedSeriesMap(
+      rawData.bbc.income.map(([year, , , commercial]) => [year, commercial])
+    );
+    const reportedIncomeYears = new Set(rawData.bbc.income.map(([year]) => year));
 
     const totalYears = END_YEAR - START_YEAR + 1;
     const years = Array.from({ length: totalYears }, (_, offset) => START_YEAR + offset);
 
     const dataset = years.map(year => {
       const mult = inflationMap.get(year) ?? DEFAULT_INFLATION_MULTIPLIER;
-      const nominalFee = costMap.get(year) ?? null;
-      const issued = issuedMap.get(year) ?? null;
-      const inc = incomeMap.get(year) ?? null;
-      const employees = empMap.get(year) ?? null;
+      const costPoint = costSeries.get(year) ?? { value: null, isInterpolated: false };
+      const issuedPoint = issuedSeries.get(year) ?? { value: null, isInterpolated: false };
+      const empPoint = employeesSeries.get(year) ?? { value: null, isInterpolated: false };
+
+      const nominalFee = costPoint.value;
+      const realFee = nominalFee !== null ? +(nominalFee * mult).toFixed(CURRENCY_DECIMALS) : null;
+
+      let income = null;
+      if (reportedIncomeYears.has(year)) {
+        const licPt = incomeLicenceSeries.get(year) ?? { value: null, isInterpolated: false };
+        const worldPt = incomeWorldSeries.get(year) ?? { value: null, isInterpolated: false };
+        const commPt = incomeCommercialSeries.get(year) ?? { value: null, isInterpolated: false };
+
+        income = {
+          licence: licPt.value !== null ? +licPt.value.toFixed(COMPACT_DECIMALS) : null,
+          licenceInterpolated: licPt.isInterpolated,
+          world: worldPt.value !== null ? +worldPt.value.toFixed(COMPACT_DECIMALS) : null,
+          worldInterpolated: worldPt.isInterpolated,
+          commercial: commPt.value !== null ? +commPt.value.toFixed(COMPACT_DECIMALS) : null,
+          commercialInterpolated: commPt.isInterpolated,
+          realLicence: licPt.value !== null ? +(licPt.value * mult).toFixed(COMPACT_DECIMALS) : null,
+          realWorld: worldPt.value !== null ? +(worldPt.value * mult).toFixed(COMPACT_DECIMALS) : null,
+          realCommercial: commPt.value !== null ? +(commPt.value * mult).toFixed(COMPACT_DECIMALS) : null
+        };
+      }
 
       return {
         year,
         mult,
         nominalFee,
-        realFee: nominalFee !== null ? +(nominalFee * mult).toFixed(CURRENCY_DECIMALS) : null,
-        issued,
-        employees,
-        income: inc ? {
-          licence: inc.licence,
-          world: inc.world,
-          commercial: inc.commercial,
-          realLicence: inc.licence !== null ? +(inc.licence * mult).toFixed(COMPACT_DECIMALS) : null,
-          realWorld: inc.world !== null ? +(inc.world * mult).toFixed(COMPACT_DECIMALS) : null,
-          realCommercial: inc.commercial !== null ? +(inc.commercial * mult).toFixed(COMPACT_DECIMALS) : null
-        } : null
+        realFee,
+        feeInterpolated: costPoint.isInterpolated,
+        issued: issuedPoint.value,
+        issuedInterpolated: issuedPoint.isInterpolated,
+        employees: empPoint.value,
+        employeesInterpolated: empPoint.isInterpolated,
+        income
       };
     });
 
@@ -690,11 +764,11 @@
         const w = state.isReal ? currentRecord.income.realWorld : currentRecord.income.world;
         const c = state.isReal ? currentRecord.income.realCommercial : currentRecord.income.commercial;
         const total = (l ?? 0) + (w ?? 0) + (c ?? 0);
-        document.getElementById('kpiIncome').textContent = `£${Math.round(total).toLocaleString('en-GB')}m`;
+        const hasInterpolated = currentRecord.income.licenceInterpolated || currentRecord.income.worldInterpolated || currentRecord.income.commercialInterpolated;
+        const estTag = hasInterpolated ? ' (est.)' : '';
+        document.getElementById('kpiIncome').textContent = `£${Math.round(total).toLocaleString('en-GB')}m${estTag}`;
         document.getElementById('kpiIncomeSub').textContent =
-          currentRecord.year === PARTIAL_INCOME_YEAR
-            ? `Commercial only (Licence & World Service null)`
-            : `Licence: £${Math.round(l)}m • World: £${Math.round(w)}m • Comm: ${c !== null ? '£' + Math.round(c) + 'm' : 'N/A'}`;
+          `Licence: £${Math.round(l)}m • World: £${Math.round(w)}m • Comm: ${c !== null ? '£' + Math.round(c) + 'm' : 'N/A'}`;
       } else {
         document.getElementById('kpiIncome').textContent = 'Not Reported';
         document.getElementById('kpiIncomeSub').textContent = `Income breakdown covers ${START_YEAR}–${INCOME_END_YEAR}`;
@@ -977,18 +1051,21 @@
             key: 'licence',
             name: 'Licence Fee',
             val: state.hiddenSeries.has('licence') ? 0 : (state.isReal ? d.income.realLicence : d.income.licence) ?? 0,
+            isInterpolated: d.income.licenceInterpolated,
             color: COLORS.skyBlue
           },
           {
             key: 'world',
             name: 'World Service',
             val: state.hiddenSeries.has('world') ? 0 : (state.isReal ? d.income.realWorld : d.income.world) ?? 0,
+            isInterpolated: d.income.worldInterpolated,
             color: COLORS.orange
           },
           {
             key: 'commercial',
             name: 'Commercial',
             val: state.hiddenSeries.has('commercial') ? 0 : (state.isReal ? d.income.realCommercial : d.income.commercial) ?? 0,
+            isInterpolated: d.income.commercialInterpolated,
             color: COLORS.vermilion
           }
         ];
@@ -1004,8 +1081,10 @@
             width: barW,
             height: barH,
             fill: seg.color,
+            opacity: seg.isInterpolated ? INTERPOLATED_BAR_OPACITY : 1,
             stroke: isSelected ? COLORS.black : '#ffffff',
-            'stroke-width': isSelected ? SELECTED_BAR_STROKE_WIDTH : DEFAULT_BAR_STROKE_WIDTH
+            'stroke-width': isSelected ? SELECTED_BAR_STROKE_WIDTH : DEFAULT_BAR_STROKE_WIDTH,
+            'stroke-dasharray': seg.isInterpolated ? '3,2' : 'none'
           }));
         });
 
@@ -1023,11 +1102,15 @@
           const w = state.isReal ? d.income.realWorld : d.income.world;
           const c = state.isReal ? d.income.realCommercial : d.income.commercial;
           const tot = (l ?? 0) + (w ?? 0) + (c ?? 0);
+          const lBadge = d.income.licenceInterpolated ? '<span class="tt-badge">interp.</span>' : '';
+          const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">interp.</span>' : '';
+          const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">interp.</span>' : '';
+
           showTooltip(e, `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:</span><strong>${l !== null ? '£' + l.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:</span><strong>${w !== null ? '£' + w.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:</span><strong>${c !== null ? '£' + c.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><span>Reported Total:</span><strong>£${tot.toFixed(COMPACT_DECIMALS)}m</strong></div>`);
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:${lBadge}</span><strong>${l !== null ? '£' + l.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:${wBadge}</span><strong>${w !== null ? '£' + w.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:${cBadge}</span><strong>${c !== null ? '£' + c.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><span>Total:</span><strong>£${tot.toFixed(COMPACT_DECIMALS)}m</strong></div>`);
         });
         hit.addEventListener('mouseenter', () => {
           if (state.selectedYear !== d.year) setSelectedYear(d.year);
