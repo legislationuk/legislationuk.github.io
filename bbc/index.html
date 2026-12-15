@@ -1,1 +1,1166 @@
-BBC
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK TV Licence & BBC Financial Dashboard (1990–2026)</title>
+  <style>
+    :root {
+      /* Core Okabe–Ito Palette */
+      --oi-orange: #e69f00;
+      --oi-sky-blue: #56b4e9;
+      --oi-bluish-green: #009e73;
+      --oi-yellow: #f0e442;
+      --oi-blue: #0072b2;
+      --oi-vermilion: #d55e00;
+      --oi-reddish-purple: #cc79a7;
+      --oi-black: #000000;
+
+      /* Soft Tinted Backgrounds (for readable dark text highlights) */
+      --oi-orange-bg: #fcf3de;
+      --oi-sky-blue-bg: #eaf6fd;
+      --oi-bluish-green-bg: #e0f5ef;
+      --oi-yellow-bg: #fdfbe5;
+      --oi-blue-bg: #e0eff7;
+      --oi-vermilion-bg: #fbe9de;
+      --oi-reddish-purple-bg: #f9eff4;
+
+      /* UI Neutral Tokens */
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Header & Controls */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .title-group h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--oi-black);
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Segmented Toggle */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--oi-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Year Scrubber */
+    .scrubber-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--oi-blue-bg);
+      border: 1px solid rgba(0, 114, 178, 0.25);
+      padding: 8px 16px;
+      border-radius: 10px;
+    }
+
+    .scrubber-box label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--oi-blue);
+      white-space: nowrap;
+    }
+
+    .scrubber-box input[type="range"] {
+      accent-color: var(--oi-blue);
+      cursor: pointer;
+      width: 150px;
+    }
+
+    .year-badge {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--oi-blue);
+      color: #fff;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease;
+    }
+
+    .kpi-card.blue { background: var(--oi-blue-bg); border-left: 5px solid var(--oi-blue); }
+    .kpi-card.green { background: var(--oi-bluish-green-bg); border-left: 5px solid var(--oi-bluish-green); }
+    .kpi-card.orange { background: var(--oi-orange-bg); border-left: 5px solid var(--oi-orange); }
+    .kpi-card.purple { background: var(--oi-reddish-purple-bg); border-left: 5px solid var(--oi-reddish-purple); }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--oi-black);
+      margin: 4px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--oi-black);
+    }
+
+    .chart-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .legend-item.muted {
+      opacity: 0.4;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .svg-wrapper {
+      position: relative;
+      width: 100%;
+      height: 290px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .axis-line {
+      stroke: #cbd5e1;
+      stroke-width: 1;
+    }
+
+    .grid-line {
+      stroke: #f1f5f9;
+      stroke-width: 1;
+    }
+
+    .axis-text {
+      fill: #64748b;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Floating Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      max-width: 280px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #tooltip .tt-year {
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tt-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>UK TV Licence &amp; BBC Historical Trends (1990–2026)</h1>
+        <p>Colourblind-safe interactive exploration of licence fees, active licences, BBC income streams &amp; workforce</p>
+      </div>
+
+      <div class="controls">
+        <div class="toggle-group" role="group" aria-label="Price basis">
+          <button id="btnReal" class="toggle-btn active" type="button">2026 Real Terms (Inflation-Adjusted)</button>
+          <button id="btnNominal" class="toggle-btn" type="button">Nominal Cash (£)</button>
+        </div>
+
+        <div class="scrubber-box">
+          <label for="yearSlider">Inspect Year:</label>
+          <input id="yearSlider" type="range" min="1990" max="2026" value="2026" step="1" />
+          <span id="yearDisplay" class="year-badge">2026</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic KPI Summary Cards -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">Annual TV Licence Fee</div>
+        <div class="kpi-value" id="kpiFee">—</div>
+        <div class="kpi-sub" id="kpiFeeSub">—</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Licences in Force</div>
+        <div class="kpi-value" id="kpiIssued">—</div>
+        <div class="kpi-sub" id="kpiIssuedSub">—</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">BBC Total Income (1990–2006)</div>
+        <div class="kpi-value" id="kpiIncome">—</div>
+        <div class="kpi-sub" id="kpiIncomeSub">—</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">BBC Employees</div>
+        <div class="kpi-value" id="kpiStaff">—</div>
+        <div class="kpi-sub" id="kpiStaffSub">—</div>
+      </div>
+    </section>
+
+    <!-- 2x2 Interactive Charts Grid -->
+    <main class="charts-grid">
+      <!-- Chart 1: TV Licence Cost -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">1. Colour TV Licence Fee (£)</div>
+            <div class="chart-subtitle" id="subChart1">Comparing active price basis against reference curve</div>
+          </div>
+        </div>
+        <div class="legend" id="legend1">
+          <span class="legend-item" data-series="feeActive">
+            <i class="swatch" style="background: var(--oi-blue);"></i>
+            <span id="legFeePrimary">2026 Real Fee (Active)</span>
+          </span>
+          <span class="legend-item" data-series="feeCompare">
+            <i class="swatch" style="background: var(--oi-orange);"></i>
+            <span id="legFeeSecondary">Nominal Fee (Reference)</span>
+          </span>
+        </div>
+        <div class="svg-wrapper" id="chart1"></div>
+      </article>
+
+      <!-- Chart 2: TV Licences Issued -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">2. TV Licences Issued (Millions)</div>
+            <div class="chart-subtitle">Peaked at 26.24m in 2018 before declining to 23.25m in 2026</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item" data-series="issued">
+            <i class="swatch" style="background: var(--oi-bluish-green);"></i>
+            <span>Active UK Licences</span>
+          </span>
+        </div>
+        <div class="svg-wrapper" id="chart2"></div>
+      </article>
+
+      <!-- Chart 3: BBC Income Breakdown -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">3. BBC Income by Source (£ Millions, 1990–2006)</div>
+            <div class="chart-subtitle">Stacked breakdown of Licence Fee, World Service &amp; Commercial revenue (1999 partial)</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item" data-series="licence">
+            <i class="swatch" style="background: var(--oi-sky-blue);"></i>
+            <span>Licence Fee</span>
+          </span>
+          <span class="legend-item" data-series="world">
+            <i class="swatch" style="background: var(--oi-orange);"></i>
+            <span>World Service</span>
+          </span>
+          <span class="legend-item" data-series="commercial">
+            <i class="swatch" style="background: var(--oi-vermilion);"></i>
+            <span>Commercial</span>
+          </span>
+        </div>
+        <div class="svg-wrapper" id="chart3"></div>
+      </article>
+
+      <!-- Chart 4: BBC Workforce -->
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">4. BBC Workforce Headcount (1990–2026)</div>
+            <div class="chart-subtitle">Total employees alongside implied licences per employee</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item" data-series="employees">
+            <i class="swatch" style="background: var(--oi-reddish-purple);"></i>
+            <span>BBC Employees</span>
+          </span>
+        </div>
+        <div class="svg-wrapper" id="chart4"></div>
+      </article>
+    </main>
+
+    <footer>
+      Visualised using the Okabe–Ito colourblind-safe palette. Hover over any chart, click legend items to toggle series, or drag the year slider to cross-filter values.
+    </footer>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    // Domain & Formatting Constants
+    const START_YEAR = 1990;
+    const END_YEAR = 2026;
+    const INCOME_END_YEAR = 2006;
+    const PARTIAL_INCOME_YEAR = 1999;
+    const DEFAULT_INFLATION_MULTIPLIER = 1;
+
+    const ONE_MILLION = 1_000_000;
+    const ONE_THOUSAND = 1_000;
+    const PERCENT_MULTIPLIER = 100;
+
+    // Chart Axis & Layout Constants
+    const AXIS_ORIGIN_ZERO = 0;
+    const MAX_FEE_GBP = 240;
+    const MAX_ISSUED_LICENCES = 28_000_000;
+    const MAX_EMPLOYEES = 30_000;
+    const MAX_INCOME_REAL_M = 7_000;
+    const MAX_INCOME_NOMINAL_M = 4_000;
+
+    const Y_AXIS_TICK_COUNT = 5;
+    const X_AXIS_TICK_STEP_YEARS = 5;
+    const X_AXIS_EVEN_YEAR_MODULO = 2;
+    const MIN_X_LABEL_CLEARANCE_PX = 38;
+    const X_AXIS_LABEL_OFFSET_Y = 18;
+    const Y_AXIS_LABEL_OFFSET_X = -8;
+    const Y_AXIS_LABEL_OFFSET_Y = 4;
+
+    const LINE_CHART_DEFAULT_WIDTH = 560;
+    const CHART_DEFAULT_HEIGHT = 290;
+    const LINE_CHART_MARGIN = { top: 14, right: 18, bottom: 28, left: 54 };
+    const BAR_CHART_MARGIN = { top: 14, right: 18, bottom: 28, left: 58 };
+
+    const PRIMARY_STROKE_WIDTH = 3;
+    const DEFAULT_STROKE_WIDTH = 2.6;
+    const REFERENCE_STROKE_WIDTH = 2;
+    const AREA_FILL_OPACITY = 0.14;
+    const ACTIVE_DOT_RADIUS = 5.5;
+    const ACTIVE_DOT_STROKE_WIDTH = 2;
+    const CROSSHAIR_STROKE_WIDTH = 1.2;
+    const CROSSHAIR_OPACITY = 0.45;
+
+    const MIN_BAR_WIDTH_PX = 8;
+    const BAR_WIDTH_RATIO = 0.68;
+    const SELECTED_BAR_PAD_PX = 3;
+    const SELECTED_BAR_HIGHLIGHT_OPACITY = 0.06;
+    const SELECTED_BAR_CORNER_RADIUS = 4;
+    const SELECTED_BAR_STROKE_WIDTH = 1.2;
+    const DEFAULT_BAR_STROKE_WIDTH = 0.6;
+
+    const TOOLTIP_CURSOR_OFFSET_PX = 14;
+    const VIEWPORT_EDGE_MARGIN_PX = 10;
+    const CURRENCY_DECIMALS = 2;
+    const COMPACT_DECIMALS = 1;
+    const ZERO_DECIMALS = 0;
+
+    // Raw Dataset
+    const rawData = {
+      "tvlicence": {
+        "cost": [
+          [1990, 71.00, 24.00], [1991, 77.00, 25.50], [1992, 80.00, 26.50], [1993, 83.00, 27.50],
+          [1994, 84.50, 28.00], [1995, 86.50, 28.50], [1996, 89.50, 30.00], [1997, 91.50, 30.50],
+          [1998, 97.50, 32.50], [1999, 101.00, 33.50], [2000, 104.00, 34.50], [2001, 109.00, 36.50],
+          [2002, 112.00, 37.50], [2003, 116.00, 38.50], [2004, 121.00, 40.50], [2005, 126.50, 42.00],
+          [2006, 131.50, 44.00], [2007, 135.50, 45.50], [2008, 139.50, 47.00], [2009, 142.50, 48.00],
+          [2010, 145.50, 49.00], [2011, 145.50, 49.00], [2012, 145.50, 49.00], [2013, 145.50, 49.00],
+          [2014, 145.50, 49.00], [2015, 145.50, 49.00], [2016, 145.50, 49.00], [2017, 147.00, 49.50],
+          [2018, 150.50, 50.50], [2019, 154.50, 52.00], [2020, 157.50, 53.00], [2021, 159.00, 53.50],
+          [2022, 159.00, 53.50], [2023, 159.00, 53.50], [2024, 169.50, 57.00], [2025, 174.50, 58.50],
+          [2026, 180.00, 60.50]
+        ],
+        "issued": [
+          [1990, 19600000], [1991, 19500000], [1992, 19600000], [1993, 20100000], [1994, 20400000],
+          [1995, 21100000], [1996, 21100000], [1997, 22000000], [1998, 22300000], [1999, 22800000],
+          [2000, 23300000], [2001, 23400000], [2002, 23800000], [2003, 24100000], [2004, 24500000],
+          [2005, 24700000], [2006, 25000000], [2007, 25100000], [2008, 25248000], [2009, 25364000],
+          [2010, 25459000], [2011, 25594000], [2012, 25706000], [2013, 25783000], [2014, 25879000],
+          [2015, 25959000], [2016, 25997000], [2017, 26234000], [2018, 26239000], [2019, 26183000],
+          [2020, 25946000], [2021, 25208000], [2022, 24906000], [2023, 24372000], [2024, 23888000],
+          [2025, 23792000], [2026, 23253000]
+        ]
+      },
+      "bbc": {
+        "income": [
+          [1990, 1237, 125.1, null], [1991, 1358, 147.9, null], [1992, 1486, 156.9, null],
+          [1993, 1598, 166.9, 59.8], [1994, 1684, 175.7, 69], [1995, 1751, 174.9, 53],
+          [1996, 1820, 180.6, 77], [1997, 1915, 186.2, 42], [1998, 2010, 177.1, 75],
+          [1999, null, null, 81], [2000, 2286, 192, 82], [2001, 2371, 205, 96],
+          [2002, 2533, 205, 106], [2003, 2659, 224, 124], [2004, 2798, 243, 141],
+          [2005, 2940, 247, 145], [2006, 3101, 260, 185]
+        ],
+        "employees": [
+          [1990, 25495], [1991, 25500], [1992, 25300], [1993, 23533], [1994, 21923],
+          [1995, 22135], [1996, 21600], [1997, 20900], [1998, 20900], [1999, 23250],
+          [2000, 23640], [2001, 24129], [2002, 25568], [2003, 27148], [2004, 27632],
+          [2005, 27264], [2006, 25377], [2007, 23037], [2008, 23101], [2009, 22874],
+          [2010, 22861], [2011, 22899], [2012, 21940], [2013, 21282], [2014, 20736],
+          [2015, 21404], [2016, 21265], [2017, 21271], [2018, 21583], [2019, 22401],
+          [2020, 22749], [2021, 22219], [2022, 21281], [2023, 21631], [2024, 21795],
+          [2025, 21773], [2026, 21376]
+        ]
+      },
+      "currency": "GBP",
+      "inflationTo2026": [
+        [1990, 2.59], [1991, 2.41], [1992, 2.31], [1993, 2.26], [1994, 2.21], [1995, 2.16],
+        [1996, 2.11], [1997, 2.07], [1998, 2.04], [1999, 2.01], [2000, 1.99], [2001, 1.97],
+        [2002, 1.94], [2003, 1.92], [2004, 1.89], [2005, 1.86], [2006, 1.81], [2007, 1.77],
+        [2008, 1.71], [2009, 1.67], [2010, 1.62], [2011, 1.55], [2012, 1.51], [2013, 1.47],
+        [2014, 1.45], [2015, 1.45], [2016, 1.44], [2017, 1.40], [2018, 1.37], [2019, 1.34],
+        [2020, 1.33], [2021, 1.30], [2022, 1.19], [2023, 1.11], [2024, 1.08], [2025, 1.05],
+        [2026, 1.00]
+      ]
+    };
+
+    // Normalise and merge all series by year using destructuring (1990–2026)
+    const inflationMap = new Map(rawData.inflationTo2026);
+    const costMap = new Map(rawData.tvlicence.cost.map(([year, colourFee]) => [year, colourFee]));
+    const issuedMap = new Map(rawData.tvlicence.issued);
+    const incomeMap = new Map(
+      rawData.bbc.income.map(([year, licence, world, commercial]) => [year, { licence, world, commercial }])
+    );
+    const empMap = new Map(rawData.bbc.employees);
+
+    const totalYears = END_YEAR - START_YEAR + 1;
+    const years = Array.from({ length: totalYears }, (_, offset) => START_YEAR + offset);
+
+    const dataset = years.map(year => {
+      const mult = inflationMap.get(year) ?? DEFAULT_INFLATION_MULTIPLIER;
+      const nominalFee = costMap.get(year) ?? null;
+      const issued = issuedMap.get(year) ?? null;
+      const inc = incomeMap.get(year) ?? null;
+      const employees = empMap.get(year) ?? null;
+
+      return {
+        year,
+        mult,
+        nominalFee,
+        realFee: nominalFee !== null ? +(nominalFee * mult).toFixed(CURRENCY_DECIMALS) : null,
+        issued,
+        employees,
+        income: inc ? {
+          licence: inc.licence,
+          world: inc.world,
+          commercial: inc.commercial,
+          realLicence: inc.licence !== null ? +(inc.licence * mult).toFixed(COMPACT_DECIMALS) : null,
+          realWorld: inc.world !== null ? +(inc.world * mult).toFixed(COMPACT_DECIMALS) : null,
+          realCommercial: inc.commercial !== null ? +(inc.commercial * mult).toFixed(COMPACT_DECIMALS) : null
+        } : null
+      };
+    });
+
+    const [baselineRecord] = dataset;
+
+    // Application State
+    const state = {
+      isReal: true,
+      selectedYear: END_YEAR,
+      hiddenSeries: new Set()
+    };
+
+    // Palette constants
+    const COLORS = {
+      orange: '#e69f00',
+      skyBlue: '#56b4e9',
+      bluishGreen: '#009e73',
+      yellow: '#f0e442',
+      blue: '#0072b2',
+      vermilion: '#d55e00',
+      reddishPurple: '#cc79a7',
+      black: '#000000'
+    };
+
+    // Formatting Helpers
+    const fmtGBP = (val, decimals = CURRENCY_DECIMALS) =>
+      val === null || val === undefined
+        ? 'N/A'
+        : `£${val.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+
+    const fmtMillions = (val) =>
+      val === null || val === undefined ? 'N/A' : `${(val / ONE_MILLION).toFixed(CURRENCY_DECIMALS)}m`;
+
+    const fmtInt = (val) =>
+      val === null || val === undefined ? 'N/A' : Math.round(val).toLocaleString('en-GB');
+
+    // Update KPI Cards
+    function updateKPIs() {
+      const currentRecord = dataset.find(item => item.year === state.selectedYear);
+      if (!currentRecord || !baselineRecord) return;
+
+      // 1. Licence Fee
+      const feeVal = state.isReal ? currentRecord.realFee : currentRecord.nominalFee;
+      const baseFee = state.isReal ? baselineRecord.realFee : baselineRecord.nominalFee;
+      const feeDiffPct = (((feeVal - baseFee) / baseFee) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
+      document.getElementById('kpiFee').textContent = fmtGBP(feeVal, CURRENCY_DECIMALS);
+      document.getElementById('kpiFeeSub').textContent =
+        `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `2026 Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${START_YEAR}`;
+
+      // 2. Licences Issued
+      const issuedDiffPct = (((currentRecord.issued - baselineRecord.issued) / baselineRecord.issued) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
+      const grossRevM = (feeVal * currentRecord.issued) / ONE_MILLION;
+      document.getElementById('kpiIssued').textContent = fmtMillions(currentRecord.issued);
+      document.getElementById('kpiIssuedSub').textContent =
+        `${issuedDiffPct >= 0 ? '+' : ''}${issuedDiffPct}% vs ${START_YEAR} • Gross yield ~£${Math.round(grossRevM).toLocaleString('en-GB')}m`;
+
+      // 3. BBC Income (available 1990–2006)
+      if (currentRecord.income) {
+        const l = state.isReal ? currentRecord.income.realLicence : currentRecord.income.licence;
+        const w = state.isReal ? currentRecord.income.realWorld : currentRecord.income.world;
+        const c = state.isReal ? currentRecord.income.realCommercial : currentRecord.income.commercial;
+        const total = (l ?? 0) + (w ?? 0) + (c ?? 0);
+        document.getElementById('kpiIncome').textContent = `£${Math.round(total).toLocaleString('en-GB')}m`;
+        document.getElementById('kpiIncomeSub').textContent =
+          currentRecord.year === PARTIAL_INCOME_YEAR
+            ? `Commercial only (Licence & World Service null)`
+            : `Licence: £${Math.round(l)}m • World: £${Math.round(w)}m • Comm: ${c !== null ? '£' + Math.round(c) + 'm' : 'N/A'}`;
+      } else {
+        document.getElementById('kpiIncome').textContent = 'Not Reported';
+        document.getElementById('kpiIncomeSub').textContent = `Income breakdown covers ${START_YEAR}–${INCOME_END_YEAR}`;
+      }
+
+      // 4. BBC Employees
+      const empDiffPct = (((currentRecord.employees - baselineRecord.employees) / baselineRecord.employees) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
+      const licPerEmp = Math.round(currentRecord.issued / currentRecord.employees);
+      document.getElementById('kpiStaff').textContent = fmtInt(currentRecord.employees);
+      document.getElementById('kpiStaffSub').textContent =
+        `${empDiffPct >= 0 ? '+' : ''}${empDiffPct}% vs ${START_YEAR} • ${licPerEmp.toLocaleString('en-GB')} licences / employee`;
+    }
+
+    // SVG Helper
+    function createSvgElement(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    // Tooltip Management
+    const tooltipEl = document.getElementById('tooltip');
+    function showTooltip(e, html) {
+      tooltipEl.innerHTML = html;
+      tooltipEl.style.opacity = '1';
+      const rect = tooltipEl.getBoundingClientRect();
+      let left = e.clientX + TOOLTIP_CURSOR_OFFSET_PX;
+      let top = e.clientY + TOOLTIP_CURSOR_OFFSET_PX;
+      if (left + rect.width > window.innerWidth - VIEWPORT_EDGE_MARGIN_PX) {
+        left = e.clientX - rect.width - TOOLTIP_CURSOR_OFFSET_PX;
+      }
+      if (top + rect.height > window.innerHeight - VIEWPORT_EDGE_MARGIN_PX) {
+        top = e.clientY - rect.height - TOOLTIP_CURSOR_OFFSET_PX;
+      }
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    }
+    function hideTooltip() {
+      tooltipEl.style.opacity = '0';
+    }
+
+    function setSelectedYear(yr) {
+      state.selectedYear = yr;
+      document.getElementById('yearSlider').value = yr;
+      document.getElementById('yearDisplay').textContent = yr;
+      updateKPIs();
+      renderAllCharts();
+    }
+
+    // Generic Line/Area Chart Renderer (Y-axis always starts at 0)
+    function renderLineChart({
+      containerId,
+      data,
+      seriesList,
+      yMax,
+      yFormat,
+      tooltipBuilder
+    }) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      const width = container.clientWidth || LINE_CHART_DEFAULT_WIDTH;
+      const height = container.clientHeight || CHART_DEFAULT_HEIGHT;
+      const margin = LINE_CHART_MARGIN;
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const svg = createSvgElement('svg', { viewBox: `0 0 ${width} ${height}` });
+      const g = createSvgElement('g', { transform: `translate(${margin.left},${margin.top})` });
+      svg.appendChild(g);
+
+      const [{ year: xMin }] = data;
+      const { year: xMax } = data.at(-1);
+      const xScale = (yr) => ((yr - xMin) / (xMax - xMin)) * innerW;
+      const yScale = (val) => innerH - ((val - AXIS_ORIGIN_ZERO) / (yMax - AXIS_ORIGIN_ZERO)) * innerH;
+
+      // Horizontal Gridlines & Y Ticks starting at 0
+      for (let i = 0; i <= Y_AXIS_TICK_COUNT; i++) {
+        const val = AXIS_ORIGIN_ZERO + ((yMax - AXIS_ORIGIN_ZERO) * i) / Y_AXIS_TICK_COUNT;
+        const y = yScale(val);
+        g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: y, y2: y, class: 'grid-line' }));
+        const label = createSvgElement('text', {
+          x: Y_AXIS_LABEL_OFFSET_X,
+          y: y + Y_AXIS_LABEL_OFFSET_Y,
+          'text-anchor': 'end',
+          class: 'axis-text'
+        });
+        label.textContent = yFormat(val);
+        g.appendChild(label);
+      }
+
+      // X Axis & Year Ticks (suppress penultimate tick if it overlaps the final year label)
+      g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: innerH, y2: innerH, class: 'axis-line' }));
+      const maxXPos = xScale(xMax);
+      data.forEach(({ year }) => {
+        const isStepTick = year % X_AXIS_TICK_STEP_YEARS === 0;
+        const isFinalYear = year === xMax;
+        if (!isStepTick && !isFinalYear) return;
+
+        const x = xScale(year);
+        if (!isFinalYear && (maxXPos - x) < MIN_X_LABEL_CLEARANCE_PX) {
+          return;
+        }
+
+        const label = createSvgElement('text', {
+          x,
+          y: innerH + X_AXIS_LABEL_OFFSET_Y,
+          'text-anchor': 'middle',
+          class: 'axis-text'
+        });
+        label.textContent = year;
+        g.appendChild(label);
+      });
+
+      // Selected Year Crosshair Line
+      if (state.selectedYear >= xMin && state.selectedYear <= xMax) {
+        const selX = xScale(state.selectedYear);
+        g.appendChild(createSvgElement('line', {
+          x1: selX,
+          x2: selX,
+          y1: 0,
+          y2: innerH,
+          stroke: COLORS.black,
+          'stroke-width': CROSSHAIR_STROKE_WIDTH,
+          'stroke-dasharray': '4,3',
+          opacity: CROSSHAIR_OPACITY
+        }));
+      }
+
+      // Render Series
+      seriesList.forEach(s => {
+        if (state.hiddenSeries.has(s.key)) return;
+        const pts = data
+          .map(d => ({ year: d.year, val: s.accessor(d), raw: d }))
+          .filter(p => p.val !== null && p.val !== undefined);
+
+        if (pts.length === 0) return;
+
+        const [{ year: firstPtYear }] = pts;
+        const { year: lastPtYear } = pts.at(-1);
+
+        // Optional Area Fill
+        if (s.areaColor) {
+          const areaD = [
+            `M ${xScale(firstPtYear)} ${innerH}`,
+            ...pts.map(p => `L ${xScale(p.year)} ${yScale(p.val)}`),
+            `L ${xScale(lastPtYear)} ${innerH}`,
+            'Z'
+          ].join(' ');
+          g.appendChild(createSvgElement('path', {
+            d: areaD,
+            fill: s.areaColor,
+            opacity: AREA_FILL_OPACITY
+          }));
+        }
+
+        // Line Path
+        const lineD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(p.year)} ${yScale(p.val)}`).join(' ');
+        g.appendChild(createSvgElement('path', {
+          d: lineD,
+          fill: 'none',
+          stroke: s.color,
+          'stroke-width': s.strokeWidth || DEFAULT_STROKE_WIDTH,
+          'stroke-dasharray': s.dashed ? '6,4' : 'none',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+
+        // Highlight Dot for Selected Year
+        const selPt = pts.find(p => p.year === state.selectedYear);
+        if (selPt) {
+          g.appendChild(createSvgElement('circle', {
+            cx: xScale(selPt.year),
+            cy: yScale(selPt.val),
+            r: ACTIVE_DOT_RADIUS,
+            fill: s.color,
+            stroke: '#ffffff',
+            'stroke-width': ACTIVE_DOT_STROKE_WIDTH
+          }));
+        }
+      });
+
+      // Invisible Interactive Hover Columns
+      const colW = innerW / data.length;
+      data.forEach(d => {
+        const cx = xScale(d.year);
+        const rect = createSvgElement('rect', {
+          x: cx - colW / 2,
+          y: 0,
+          width: colW,
+          height: innerH,
+          fill: 'transparent',
+          style: 'cursor: crosshair;'
+        });
+
+        rect.addEventListener('mousemove', (e) => {
+          showTooltip(e, tooltipBuilder(d));
+        });
+        rect.addEventListener('mouseenter', () => {
+          if (state.selectedYear !== d.year) {
+            setSelectedYear(d.year);
+          }
+        });
+        rect.addEventListener('mouseleave', hideTooltip);
+        g.appendChild(rect);
+      });
+
+      container.appendChild(svg);
+    }
+
+    // Stacked Bar Chart Renderer for Chart 3 (BBC Income 1990–2006, Y starts at 0)
+    function renderIncomeStackedChart() {
+      const container = document.getElementById('chart3');
+      container.innerHTML = '';
+      const incomeData = dataset.filter(d => d.year <= INCOME_END_YEAR);
+      const width = container.clientWidth || LINE_CHART_DEFAULT_WIDTH;
+      const height = container.clientHeight || CHART_DEFAULT_HEIGHT;
+      const margin = BAR_CHART_MARGIN;
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const svg = createSvgElement('svg', { viewBox: `0 0 ${width} ${height}` });
+      const g = createSvgElement('g', { transform: `translate(${margin.left},${margin.top})` });
+      svg.appendChild(g);
+
+      const yMax = state.isReal ? MAX_INCOME_REAL_M : MAX_INCOME_NOMINAL_M;
+      const yScale = (val) => innerH - ((val - AXIS_ORIGIN_ZERO) / (yMax - AXIS_ORIGIN_ZERO)) * innerH;
+
+      // Gridlines starting at 0
+      for (let i = 0; i <= Y_AXIS_TICK_COUNT; i++) {
+        const val = AXIS_ORIGIN_ZERO + ((yMax - AXIS_ORIGIN_ZERO) * i) / Y_AXIS_TICK_COUNT;
+        const y = yScale(val);
+        g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: y, y2: y, class: 'grid-line' }));
+        const label = createSvgElement('text', {
+          x: Y_AXIS_LABEL_OFFSET_X,
+          y: y + Y_AXIS_LABEL_OFFSET_Y,
+          'text-anchor': 'end',
+          class: 'axis-text'
+        });
+        label.textContent = `£${Math.round(val).toLocaleString('en-GB')}m`;
+        g.appendChild(label);
+      }
+
+      g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: innerH, y2: innerH, class: 'axis-line' }));
+
+      const slotW = innerW / incomeData.length;
+      const barW = Math.max(MIN_BAR_WIDTH_PX, slotW * BAR_WIDTH_RATIO);
+
+      incomeData.forEach((d, idx) => {
+        const xCenter = idx * slotW + slotW / 2;
+        const xLeft = xCenter - barW / 2;
+        const isSelected = d.year === state.selectedYear;
+
+        if (d.year % X_AXIS_EVEN_YEAR_MODULO === 0) {
+          const lbl = createSvgElement('text', {
+            x: xCenter,
+            y: innerH + X_AXIS_LABEL_OFFSET_Y,
+            'text-anchor': 'middle',
+            class: 'axis-text'
+          });
+          lbl.textContent = `'${String(d.year).slice(-2)}`;
+          g.appendChild(lbl);
+        }
+
+        if (isSelected) {
+          g.appendChild(createSvgElement('rect', {
+            x: xLeft - SELECTED_BAR_PAD_PX,
+            y: 0,
+            width: barW + SELECTED_BAR_PAD_PX * 2,
+            height: innerH,
+            fill: COLORS.black,
+            opacity: SELECTED_BAR_HIGHLIGHT_OPACITY,
+            rx: SELECTED_BAR_CORNER_RADIUS
+          }));
+        }
+
+        const segments = [
+          {
+            key: 'licence',
+            name: 'Licence Fee',
+            val: state.hiddenSeries.has('licence') ? 0 : (state.isReal ? d.income.realLicence : d.income.licence) ?? 0,
+            color: COLORS.skyBlue
+          },
+          {
+            key: 'world',
+            name: 'World Service',
+            val: state.hiddenSeries.has('world') ? 0 : (state.isReal ? d.income.realWorld : d.income.world) ?? 0,
+            color: COLORS.orange
+          },
+          {
+            key: 'commercial',
+            name: 'Commercial',
+            val: state.hiddenSeries.has('commercial') ? 0 : (state.isReal ? d.income.realCommercial : d.income.commercial) ?? 0,
+            color: COLORS.vermilion
+          }
+        ];
+
+        let cumY = innerH;
+        segments.forEach(seg => {
+          if (seg.val <= 0) return;
+          const barH = (seg.val / yMax) * innerH;
+          cumY -= barH;
+          g.appendChild(createSvgElement('rect', {
+            x: xLeft,
+            y: cumY,
+            width: barW,
+            height: barH,
+            fill: seg.color,
+            stroke: isSelected ? COLORS.black : '#ffffff',
+            'stroke-width': isSelected ? SELECTED_BAR_STROKE_WIDTH : DEFAULT_BAR_STROKE_WIDTH
+          }));
+        });
+
+        // Hover Hitbox
+        const hit = createSvgElement('rect', {
+          x: idx * slotW,
+          y: 0,
+          width: slotW,
+          height: innerH,
+          fill: 'transparent',
+          style: 'cursor: pointer;'
+        });
+        hit.addEventListener('mousemove', (e) => {
+          const l = state.isReal ? d.income.realLicence : d.income.licence;
+          const w = state.isReal ? d.income.realWorld : d.income.world;
+          const c = state.isReal ? d.income.realCommercial : d.income.commercial;
+          const tot = (l ?? 0) + (w ?? 0) + (c ?? 0);
+          showTooltip(e, `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:</span><strong>${l !== null ? '£' + l.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:</span><strong>${w !== null ? '£' + w.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:</span><strong>${c !== null ? '£' + c.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
+            <div class="tt-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><span>Reported Total:</span><strong>£${tot.toFixed(COMPACT_DECIMALS)}m</strong></div>`);
+        });
+        hit.addEventListener('mouseenter', () => {
+          if (state.selectedYear !== d.year) setSelectedYear(d.year);
+        });
+        hit.addEventListener('mouseleave', hideTooltip);
+        g.appendChild(hit);
+      });
+
+      container.appendChild(svg);
+    }
+
+    // Render All 4 Charts
+    function renderAllCharts() {
+      document.getElementById('legFeePrimary').textContent = state.isReal ? '2026 Real Fee (Active)' : 'Nominal Fee (Active)';
+      document.getElementById('legFeeSecondary').textContent = state.isReal ? 'Nominal Fee (Reference)' : '2026 Real Fee (Reference)';
+
+      // Chart 1: TV Licence Fee (Y starts at 0)
+      renderLineChart({
+        containerId: 'chart1',
+        data: dataset,
+        yMax: MAX_FEE_GBP,
+        yFormat: v => `£${Math.round(v)}`,
+        seriesList: [
+          {
+            key: 'feeActive',
+            color: COLORS.blue,
+            areaColor: COLORS.blue,
+            strokeWidth: PRIMARY_STROKE_WIDTH,
+            accessor: d => state.isReal ? d.realFee : d.nominalFee
+          },
+          {
+            key: 'feeCompare',
+            color: COLORS.orange,
+            strokeWidth: REFERENCE_STROKE_WIDTH,
+            dashed: true,
+            accessor: d => state.isReal ? d.nominalFee : d.realFee
+          }
+        ],
+        tooltipBuilder: d => `<div class="tt-year"><span>${d.year}</span><span>Inflation ×${d.mult.toFixed(CURRENCY_DECIMALS)}</span></div>
+          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.blue}"></i>2026 Real Fee:</span><strong>${fmtGBP(d.realFee)}</strong></div>
+          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>Nominal Fee:</span><strong>${fmtGBP(d.nominalFee)}</strong></div>`
+      });
+
+      // Chart 2: Licences Issued (Y starts at 0)
+      renderLineChart({
+        containerId: 'chart2',
+        data: dataset,
+        yMax: MAX_ISSUED_LICENCES,
+        yFormat: v => `${(v / ONE_MILLION).toFixed(ZERO_DECIMALS)}m`,
+        seriesList: [
+          {
+            key: 'issued',
+            color: COLORS.bluishGreen,
+            areaColor: COLORS.bluishGreen,
+            strokeWidth: PRIMARY_STROKE_WIDTH,
+            accessor: d => d.issued
+          }
+        ],
+        tooltipBuilder: d => {
+          const fee = state.isReal ? d.realFee : d.nominalFee;
+          const gross = (fee * d.issued) / ONE_MILLION;
+          return `<div class="tt-year"><span>${d.year}</span><span>UK Licences</span></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.bluishGreen}"></i>Licences Issued:</span><strong>${fmtInt(d.issued)}</strong></div>
+            <div class="tt-row"><span>Implied Gross Yield:</span><strong>£${Math.round(gross).toLocaleString('en-GB')}m</strong></div>`;
+        }
+      });
+
+      // Chart 3: BBC Income Breakdown (Y starts at 0)
+      renderIncomeStackedChart();
+
+      // Chart 4: BBC Employees (Y starts at 0)
+      renderLineChart({
+        containerId: 'chart4',
+        data: dataset,
+        yMax: MAX_EMPLOYEES,
+        yFormat: v => `${(v / ONE_THOUSAND).toFixed(ZERO_DECIMALS)}k`,
+        seriesList: [
+          {
+            key: 'employees',
+            color: COLORS.reddishPurple,
+            areaColor: COLORS.reddishPurple,
+            strokeWidth: PRIMARY_STROKE_WIDTH,
+            accessor: d => d.employees
+          }
+        ],
+        tooltipBuilder: d => `<div class="tt-year"><span>${d.year}</span><span>BBC Workforce</span></div>
+          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.reddishPurple}"></i>Employees:</span><strong>${fmtInt(d.employees)}</strong></div>
+          <div class="tt-row"><span>Licences / Employee:</span><strong>${Math.round(d.issued / d.employees).toLocaleString('en-GB')}</strong></div>`
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('btnReal').addEventListener('click', () => {
+      state.isReal = true;
+      document.getElementById('btnReal').classList.add('active');
+      document.getElementById('btnNominal').classList.remove('active');
+      updateKPIs();
+      renderAllCharts();
+    });
+
+    document.getElementById('btnNominal').addEventListener('click', () => {
+      state.isReal = false;
+      document.getElementById('btnNominal').classList.add('active');
+      document.getElementById('btnReal').classList.remove('active');
+      updateKPIs();
+      renderAllCharts();
+    });
+
+    document.getElementById('yearSlider').addEventListener('input', (e) => {
+      setSelectedYear(Number(e.target.value));
+    });
+
+    // Interactive Legend Toggles
+    document.querySelectorAll('.legend-item[data-series]').forEach(el => {
+      el.addEventListener('click', () => {
+        const key = el.getAttribute('data-series');
+        if (state.hiddenSeries.has(key)) {
+          state.hiddenSeries.delete(key);
+          el.classList.remove('muted');
+        } else {
+          state.hiddenSeries.add(key);
+          el.classList.add('muted');
+        }
+        renderAllCharts();
+      });
+    });
+
+    // Responsive Redraw
+    window.addEventListener('resize', renderAllCharts);
+
+    // Initial Render
+    updateKPIs();
+    renderAllCharts();
+  </script>
+</body>
+</html>
