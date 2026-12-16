@@ -139,6 +139,11 @@
     }
 
     .year-badge {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      outline: none;
+      font-family: inherit;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       background: var(--oi-blue);
@@ -146,6 +151,14 @@
       padding: 2px 9px;
       border-radius: 6px;
       font-size: 0.9rem;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .year-badge option {
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
     }
 
     /* KPI Strip */
@@ -370,7 +383,7 @@
         <div class="scrubber-box">
           <label for="yearSlider">Inspect Year:</label>
           <input id="yearSlider" type="range" min="1990" max="2026" value="2026" step="1" />
-          <span id="yearDisplay" class="year-badge">2026</span>
+          <select id="yearDisplay" class="year-badge" aria-label="Select year"></select>
         </div>
       </div>
     </header>
@@ -819,7 +832,7 @@
     function setSelectedYear(yr) {
       state.selectedYear = yr;
       document.getElementById('yearSlider').value = yr;
-      document.getElementById('yearDisplay').textContent = yr;
+      document.getElementById('yearDisplay').value = yr;
       updateKPIs();
       renderAllCharts();
     }
@@ -1224,6 +1237,19 @@
     });
 
     document.getElementById('yearSlider').addEventListener('input', (e) => {
+      setSelectedYear(Number(e.target.value));
+    });
+
+    const yearDisplayEl = document.getElementById('yearDisplay');
+    years.forEach(yr => {
+      const opt = document.createElement('option');
+      opt.value = yr;
+      opt.textContent = yr;
+      yearDisplayEl.appendChild(opt);
+    });
+    yearDisplayEl.value = state.selectedYear;
+
+    yearDisplayEl.addEventListener('change', (e) => {
       setSelectedYear(Number(e.target.value));
     });
 
