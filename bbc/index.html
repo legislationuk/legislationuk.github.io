@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UK TV Licence & BBC Financial Dashboard (1990–2026)</title>
+  <title>BBC & UK TV Licence Financial Dashboard (1990–2026)</title>
   <style>
     :root {
       /* Core Okabe–Ito Palette */
@@ -357,14 +357,14 @@
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>UK TV Licence &amp; BBC Historical Trends (1990–2026)</h1>
-        <p>Colourblind-safe interactive exploration of licence fees, active licences, BBC income streams &amp; workforce</p>
+        <h1>BBC &amp; UK TV Licence (1990–2026)</h1>
+        <p>You can't make good decisions without good data</p>
       </div>
 
       <div class="controls">
         <div class="toggle-group" role="group" aria-label="Price basis">
-          <button id="btnReal" class="toggle-btn active" type="button">2026 Real Terms (Inflation-Adjusted)</button>
-          <button id="btnNominal" class="toggle-btn" type="button">Nominal Cash (£)</button>
+          <button id="btnReal" class="toggle-btn active" type="button">Real £ (as 2026)</button>
+          <button id="btnNominal" class="toggle-btn" type="button">Nominal £</button>
         </div>
 
         <div class="scrubber-box">
@@ -377,113 +377,116 @@
 
     <!-- Dynamic KPI Summary Cards -->
     <section class="kpi-grid" id="kpiGrid">
-      <div class="kpi-card blue">
-        <div class="kpi-label">Annual TV Licence Fee</div>
-        <div class="kpi-value" id="kpiFee">—</div>
-        <div class="kpi-sub" id="kpiFeeSub">—</div>
-      </div>
-      <div class="kpi-card green">
-        <div class="kpi-label">Licences in Force</div>
-        <div class="kpi-value" id="kpiIssued">—</div>
-        <div class="kpi-sub" id="kpiIssuedSub">—</div>
-      </div>
-      <div class="kpi-card orange">
-        <div class="kpi-label">BBC Total Income (1990–2006)</div>
-        <div class="kpi-value" id="kpiIncome">—</div>
-        <div class="kpi-sub" id="kpiIncomeSub">—</div>
-      </div>
-      <div class="kpi-card purple">
-        <div class="kpi-label">BBC Employees</div>
-        <div class="kpi-value" id="kpiStaff">—</div>
-        <div class="kpi-sub" id="kpiStaffSub">—</div>
-      </div>
+        <div class="kpi-card orange">
+            <div class="kpi-label">BBC Income</div>
+            <div class="kpi-value" id="kpiIncome">—</div>
+            <div class="kpi-sub" id="kpiIncomeSub">—</div>
+        </div>
+        <div class="kpi-card purple">
+            <div class="kpi-label">BBC Employees</div>
+            <div class="kpi-value" id="kpiStaff">—</div>
+            <div class="kpi-sub" id="kpiStaffSub">—</div>
+        </div>
+        <div class="kpi-card green">
+            <div class="kpi-label">Licences in Force</div>
+            <div class="kpi-value" id="kpiIssued">—</div>
+            <div class="kpi-sub" id="kpiIssuedSub">—</div>
+        </div>
+        <div class="kpi-card blue">
+            <div class="kpi-label">Annual TV Licence Fee</div>
+            <div class="kpi-value" id="kpiFee">—</div>
+            <div class="kpi-sub" id="kpiFeeSub">—</div>
+        </div>
     </section>
 
     <!-- 2x2 Interactive Charts Grid -->
     <main class="charts-grid">
-      <!-- Chart 1: TV Licence Cost -->
-      <article class="chart-card">
+      
+    <!-- Chart 3: BBC Income Breakdown -->
+    <article class="chart-card">
         <div class="chart-header">
-          <div>
-            <div class="chart-title">1. Colour TV Licence Fee (£)</div>
-            <div class="chart-subtitle" id="subChart1">Comparing active price basis against reference curve</div>
-          </div>
-        </div>
-        <div class="legend" id="legend1">
-          <span class="legend-item" data-series="feeActive">
-            <i class="swatch" style="background: var(--oi-blue);"></i>
-            <span id="legFeePrimary">2026 Real Fee (Active)</span>
-          </span>
-          <span class="legend-item" data-series="feeCompare">
-            <i class="swatch" style="background: var(--oi-orange);"></i>
-            <span id="legFeeSecondary">Nominal Fee (Reference)</span>
-          </span>
-        </div>
-        <div class="svg-wrapper" id="chart1"></div>
-      </article>
-
-      <!-- Chart 2: TV Licences Issued -->
-      <article class="chart-card">
-        <div class="chart-header">
-          <div>
-            <div class="chart-title">2. TV Licences Issued (Millions)</div>
-            <div class="chart-subtitle">Peaked at 26.24m in 2018 before declining to 23.25m in 2026</div>
-          </div>
+            <div>
+                <div class="chart-title">BBC Income by Source</div>
+                <div class="chart-subtitle">Licence fee, World Service grant &amp; commercial cash contribution</div>
+            </div>
         </div>
         <div class="legend">
-          <span class="legend-item" data-series="issued">
-            <i class="swatch" style="background: var(--oi-bluish-green);"></i>
-            <span>Active UK Licences</span>
-          </span>
-        </div>
-        <div class="svg-wrapper" id="chart2"></div>
-      </article>
-
-      <!-- Chart 3: BBC Income Breakdown -->
-      <article class="chart-card">
-        <div class="chart-header">
-          <div>
-            <div class="chart-title">3. BBC Income by Source (£ Millions, 1990–2006)</div>
-            <div class="chart-subtitle">Stacked breakdown of Licence Fee, World Service &amp; Commercial revenue (1999 interpolated)</div>
-          </div>
-        </div>
-        <div class="legend">
-          <span class="legend-item" data-series="licence">
-            <i class="swatch" style="background: var(--oi-sky-blue);"></i>
-            <span>Licence Fee</span>
-          </span>
-          <span class="legend-item" data-series="world">
-            <i class="swatch" style="background: var(--oi-orange);"></i>
-            <span>World Service</span>
-          </span>
-          <span class="legend-item" data-series="commercial">
-            <i class="swatch" style="background: var(--oi-vermilion);"></i>
-            <span>Commercial</span>
-          </span>
+            <span class="legend-item" data-series="licence">
+                <i class="swatch" style="background: var(--oi-sky-blue);"></i>
+                <span>Licence Fee</span>
+            </span>
+            <span class="legend-item" data-series="world">
+                <i class="swatch" style="background: var(--oi-orange);"></i>
+                <span>World Service</span>
+            </span>
+            <span class="legend-item" data-series="commercial">
+                <i class="swatch" style="background: var(--oi-vermilion);"></i>
+                <span>Commercial</span>
+            </span>
         </div>
         <div class="svg-wrapper" id="chart3"></div>
-      </article>
+    </article>
 
-      <!-- Chart 4: BBC Workforce -->
-      <article class="chart-card">
+    <!-- Chart 4: BBC Workforce -->
+    <article class="chart-card">
         <div class="chart-header">
-          <div>
-            <div class="chart-title">4. BBC Workforce Headcount (1990–2026)</div>
-            <div class="chart-subtitle">Total employees alongside implied licences per employee</div>
-          </div>
+            <div>
+                <div class="chart-title">BBC Headcount</div>
+                <div class="chart-subtitle">Employee count (FTE)</div>
+            </div>
         </div>
         <div class="legend">
-          <span class="legend-item" data-series="employees">
-            <i class="swatch" style="background: var(--oi-reddish-purple);"></i>
-            <span>BBC Employees</span>
-          </span>
+            <span class="legend-item" data-series="employees">
+                <i class="swatch" style="background: var(--oi-reddish-purple);"></i>
+                <span>BBC Employees</span>
+            </span>
         </div>
         <div class="svg-wrapper" id="chart4"></div>
-      </article>
+    </article>
+
+
+    <!-- Chart 2: TV Licences in Force -->
+    <article class="chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">TV Licences in Force</div>
+                <div class="chart-subtitle">Peaked at 26.24m in 2018 before declining to 23.25m in 2026</div>
+            </div>
+        </div>
+        <div class="legend">
+            <span class="legend-item" data-series="issued">
+                <i class="swatch" style="background: var(--oi-bluish-green);"></i>
+                <span>UK Licences</span>
+            </span>
+        </div>
+        <div class="svg-wrapper" id="chart2"></div>
+    </article>
+
+    <!-- Chart 1: TV Licence Cost -->
+    <article class="chart-card">
+        <div class="chart-header">
+            <div>
+                <div class="chart-title">TV Licence Fee (£)</div>
+                <div class="chart-subtitle" id="subChart1">Price of a colour TV licence</div>
+            </div>
+        </div>
+        <div class="legend" id="legend1">
+            <span class="legend-item" data-series="feeActive">
+                <i class="swatch" style="background: var(--oi-blue);"></i>
+                <span id="legFeePrimary">Fee (Real)</span>
+            </span>
+            <span class="legend-item" data-series="feeCompare">
+                <i class="swatch" style="background: var(--oi-orange);"></i>
+                <span id="legFeeSecondary">Fee (Nominal)</span>
+            </span>
+        </div>
+        <div class="svg-wrapper" id="chart1"></div>
+    </article>
+
     </main>
 
     <footer>
-      Visualised using the Okabe–Ito colourblind-safe palette. Gaps bounded by known years are linearly interpolated. Hover over any chart, click legend items to toggle series, or drag the year slider to cross-filter values.
+      Hover over any chart, click legend items to toggle series, or drag the year slider to see values for that year. Gaps bounded by known years are linearly interpolated. Inflation using CPI.
     </footer>
   </div>
 
@@ -751,7 +754,7 @@
       document.getElementById('kpiFeeSub').textContent =
         `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `2026 Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${START_YEAR}`;
 
-      // 2. Licences Issued
+      // 2. Licences in Force
       const issuedDiffPct = (((currentRecord.issued - baselineRecord.issued) / baselineRecord.issued) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
       const grossRevM = (feeVal * currentRecord.issued) / ONE_MILLION;
       document.getElementById('kpiIssued').textContent = fmtMillions(currentRecord.issued);
@@ -1102,9 +1105,9 @@
           const w = state.isReal ? d.income.realWorld : d.income.world;
           const c = state.isReal ? d.income.realCommercial : d.income.commercial;
           const tot = (l ?? 0) + (w ?? 0) + (c ?? 0);
-          const lBadge = d.income.licenceInterpolated ? '<span class="tt-badge">interp.</span>' : '';
-          const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">interp.</span>' : '';
-          const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">interp.</span>' : '';
+          const lBadge = d.income.licenceInterpolated ? '<span class="tt-badge">est.</span>' : '';
+          const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">est.</span>' : '';
+          const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">est.</span>' : '';
 
           showTooltip(e, `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
             <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:${lBadge}</span><strong>${l !== null ? '£' + l.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
@@ -1124,8 +1127,8 @@
 
     // Render All 4 Charts
     function renderAllCharts() {
-      document.getElementById('legFeePrimary').textContent = state.isReal ? '2026 Real Fee (Active)' : 'Nominal Fee (Active)';
-      document.getElementById('legFeeSecondary').textContent = state.isReal ? 'Nominal Fee (Reference)' : '2026 Real Fee (Reference)';
+      document.getElementById('legFeePrimary').textContent = state.isReal ? 'Fee (Real)' : 'Fee (Nominal)';
+      document.getElementById('legFeeSecondary').textContent = state.isReal ? 'Fee (Nominal)' : 'Fee (Real)';
 
       // Chart 1: TV Licence Fee (Y starts at 0)
       renderLineChart({
@@ -1150,11 +1153,11 @@
           }
         ],
         tooltipBuilder: d => `<div class="tt-year"><span>${d.year}</span><span>Inflation ×${d.mult.toFixed(CURRENCY_DECIMALS)}</span></div>
-          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.blue}"></i>2026 Real Fee:</span><strong>${fmtGBP(d.realFee)}</strong></div>
-          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>Nominal Fee:</span><strong>${fmtGBP(d.nominalFee)}</strong></div>`
+          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.blue}"></i>Fee (real):</span><strong>${fmtGBP(d.realFee)}</strong></div>
+          <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>Fee (nominal):</span><strong>${fmtGBP(d.nominalFee)}</strong></div>`
       });
 
-      // Chart 2: Licences Issued (Y starts at 0)
+      // Chart 2: Licences in Force (Y starts at 0)
       renderLineChart({
         containerId: 'chart2',
         data: dataset,
@@ -1173,7 +1176,7 @@
           const fee = state.isReal ? d.realFee : d.nominalFee;
           const gross = (fee * d.issued) / ONE_MILLION;
           return `<div class="tt-year"><span>${d.year}</span><span>UK Licences</span></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.bluishGreen}"></i>Licences Issued:</span><strong>${fmtInt(d.issued)}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.bluishGreen}"></i>Licences in Force:</span><strong>${fmtInt(d.issued)}</strong></div>
             <div class="tt-row"><span>Implied Gross Yield:</span><strong>£${Math.round(gross).toLocaleString('en-GB')}m</strong></div>`;
         }
       });
