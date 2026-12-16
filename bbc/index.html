@@ -463,7 +463,7 @@
         <div class="chart-header">
             <div>
                 <div class="chart-title">TV Licences in Force</div>
-                <div class="chart-subtitle">Peaked at 26.24m in 2018 before declining to 23.25m in 2026</div>
+                <div class="chart-subtitle">Peaked at 26.24m in <a href="#2018">2018</a> before declining to 23.25m in 2026</div>
             </div>
         </div>
         <div class="legend">
@@ -979,12 +979,29 @@
     }
 
     function setSelectedYear(yr) {
-      state.selectedYear = yr;
-      document.getElementById('yearSlider').value = yr;
-      document.getElementById('yearDisplay').value = yr;
-      updateKPIs();
-      renderAllCharts();
+        state.selectedYear = yr;
+        document.getElementById('yearSlider').value = yr;
+        document.getElementById('yearDisplay').value = yr;
+
+        const targetHash = `#${yr}`;
+        if (window.location.hash !== targetHash) {
+            history.replaceState(null, '', targetHash);
+        }
+
+        updateKPIs();
+        renderAllCharts();
     }
+
+    function syncYearFromHash() {
+        const hashYear = Number(window.location.hash.slice(1));
+        if (Number.isInteger(hashYear) && hashYear >= START_YEAR && hashYear <= END_YEAR) {
+            setSelectedYear(hashYear);
+        }
+    }
+
+    window.addEventListener('hashchange', syncYearFromHash);
+    syncYearFromHash();
+
 
     // Generic Line/Area Chart Renderer (Y-axis always starts at 0)
     function renderLineChart({
