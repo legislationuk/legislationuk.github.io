@@ -420,7 +420,7 @@
         <div class="chart-header">
             <div>
                 <div class="chart-title">BBC Income by Source</div>
-                <div class="chart-subtitle">Licence fee, World Service grant &amp; commercial cash contribution</div>
+                <div class="chart-subtitle">Licence fee, World Service grant &amp; commercial return</div>
             </div>
         </div>
         <div class="legend">
@@ -513,21 +513,23 @@
     const INCOME_END_YEAR = 2026;
     const DEFAULT_INFLATION_MULTIPLIER = 1;
 
+    const ONE_BILLION = 1_000_000_000;
     const ONE_MILLION = 1_000_000;
     const ONE_THOUSAND = 1_000;
     const PERCENT_MULTIPLIER = 100;
+    const HALF_BILLION_GBP = 500_000_000;
+    const HALF_BILLION_IN_MILLIONS = 500;
 
     // Chart Axis & Layout Constants
     const AXIS_ORIGIN_ZERO = 0;
     const MAX_FEE_GBP = 240;
     const MAX_ISSUED_LICENCES = 28_000_000;
     const MAX_EMPLOYEES = 30_000;
-    const MAX_INCOME_REAL_M = 7_000;
-    const MAX_INCOME_NOMINAL_M = 4_000;
+    const MAX_INCOME_REAL_M = 6_500;
+    const MAX_INCOME_NOMINAL_M = 5_000;
 
     const Y_AXIS_TICK_COUNT = 5;
     const X_AXIS_TICK_STEP_YEARS = 5;
-    const X_AXIS_EVEN_YEAR_MODULO = 2;
     const MIN_X_LABEL_CLEARANCE_PX = 38;
     const X_AXIS_LABEL_OFFSET_Y = 18;
     const Y_AXIS_LABEL_OFFSET_X = -8;
@@ -536,7 +538,6 @@
     const LINE_CHART_DEFAULT_WIDTH = 560;
     const CHART_DEFAULT_HEIGHT = 290;
     const LINE_CHART_MARGIN = { top: 14, right: 18, bottom: 28, left: 54 };
-    const BAR_CHART_MARGIN = { top: 14, right: 18, bottom: 28, left: 58 };
 
     const PRIMARY_STROKE_WIDTH = 3;
     const DEFAULT_STROKE_WIDTH = 2.6;
@@ -546,15 +547,6 @@
     const ACTIVE_DOT_STROKE_WIDTH = 2;
     const CROSSHAIR_STROKE_WIDTH = 1.2;
     const CROSSHAIR_OPACITY = 0.45;
-
-    const MIN_BAR_WIDTH_PX = 8;
-    const BAR_WIDTH_RATIO = 0.68;
-    const SELECTED_BAR_PAD_PX = 3;
-    const SELECTED_BAR_HIGHLIGHT_OPACITY = 0.06;
-    const SELECTED_BAR_CORNER_RADIUS = 4;
-    const SELECTED_BAR_STROKE_WIDTH = 1.2;
-    const DEFAULT_BAR_STROKE_WIDTH = 0.6;
-    const INTERPOLATED_BAR_OPACITY = 0.72;
 
     const TOOLTIP_CURSOR_OFFSET_PX = 14;
     const VIEWPORT_EDGE_MARGIN_PX = 10;
@@ -890,10 +882,21 @@
     };
 
     // Formatting Helpers
-    const fmtGBP = (val, decimals = CURRENCY_DECIMALS) =>
-      val === null || val === undefined
-        ? 'N/A'
-        : `£${val.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    const fmtGBP = (val, decimals = CURRENCY_DECIMALS) => {
+      if (val === null || val === undefined) return 'N/A';
+      if (Math.abs(val) > HALF_BILLION_GBP) {
+        return `£${(val / ONE_BILLION).toFixed(CURRENCY_DECIMALS)}bn`;
+      }
+      return `£${val.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    };
+
+    const fmtMillionsCurrency = (valM, decimals = COMPACT_DECIMALS) => {
+      if (valM === null || valM === undefined) return 'N/A';
+      if (Math.abs(valM) > HALF_BILLION_IN_MILLIONS) {
+        return `£${(valM / ONE_THOUSAND).toFixed(CURRENCY_DECIMALS)}bn`;
+      }
+      return `£${valM.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}m`;
+    };
 
     const fmtMillions = (val) =>
       val === null || val === undefined ? 'N/A' : `${(val / ONE_MILLION).toFixed(CURRENCY_DECIMALS)}m`;
@@ -919,9 +922,9 @@
       const grossRevM = (feeVal * currentRecord.issued) / ONE_MILLION;
       document.getElementById('kpiIssued').textContent = fmtMillions(currentRecord.issued);
       document.getElementById('kpiIssuedSub').textContent =
-        `${issuedDiffPct >= 0 ? '+' : ''}${issuedDiffPct}% vs ${START_YEAR} • Gross yield ~£${Math.round(grossRevM).toLocaleString('en-GB')}m`;
+        `${issuedDiffPct >= 0 ? '+' : ''}${issuedDiffPct}% vs ${START_YEAR} • Gross yield ~${fmtMillionsCurrency(grossRevM, ZERO_DECIMALS)}`;
 
-      // 3. BBC Income (available 1990–2006)
+      // 3. BBC Income
       if (currentRecord.income) {
         const l = state.isReal ? currentRecord.income.realLicence : currentRecord.income.licence;
         const w = state.isReal ? currentRecord.income.realWorld : currentRecord.income.world;
@@ -929,9 +932,9 @@
         const total = (l ?? 0) + (w ?? 0) + (c ?? 0);
         const hasInterpolated = currentRecord.income.licenceInterpolated || currentRecord.income.worldInterpolated || currentRecord.income.commercialInterpolated;
         const estTag = hasInterpolated ? ' (est.)' : '';
-        document.getElementById('kpiIncome').textContent = `£${Math.round(total).toLocaleString('en-GB')}m${estTag}`;
+        document.getElementById('kpiIncome').textContent = `${fmtMillionsCurrency(total, ZERO_DECIMALS)}${estTag}`;
         document.getElementById('kpiIncomeSub').textContent =
-          `Licence: £${Math.round(l)}m • World: £${Math.round(w)}m • Comm: ${c !== null ? '£' + Math.round(c) + 'm' : 'N/A'}`;
+          `Licence: ${fmtMillionsCurrency(l, ZERO_DECIMALS)} • World: ${fmtMillionsCurrency(w, ZERO_DECIMALS)} • Comm: ${c !== null ? fmtMillionsCurrency(c, ZERO_DECIMALS) : 'N/A'}`;
       } else {
         document.getElementById('kpiIncome').textContent = 'Not Reported';
         document.getElementById('kpiIncomeSub').textContent = `Income breakdown covers ${START_YEAR}–${INCOME_END_YEAR}`;
@@ -990,7 +993,8 @@
       seriesList,
       yMax,
       yFormat,
-      tooltipBuilder
+      tooltipBuilder,
+      stacked = false
     }) {
       const container = document.getElementById(containerId);
       container.innerHTML = '';
@@ -1062,26 +1066,33 @@
         }));
       }
 
+      // Track running baseline per year when stacked = true
+      const cumulativeByYear = new Map(data.map(d => [d.year, AXIS_ORIGIN_ZERO]));
+
       // Render Series
       seriesList.forEach(s => {
         if (state.hiddenSeries.has(s.key)) return;
         const pts = data
-          .map(d => ({ year: d.year, val: s.accessor(d), raw: d }))
-          .filter(p => p.val !== null && p.val !== undefined);
+          .map(d => {
+            const rawVal = s.accessor(d);
+            if (rawVal === null || rawVal === undefined) return null;
+            const base = stacked ? (cumulativeByYear.get(d.year) ?? AXIS_ORIGIN_ZERO) : AXIS_ORIGIN_ZERO;
+            const stackedVal = base + rawVal;
+            if (stacked) {
+              cumulativeByYear.set(d.year, stackedVal);
+            }
+            return { year: d.year, val: stackedVal, base, raw: d };
+          })
+          .filter(Boolean);
 
         if (pts.length === 0) return;
 
-        const [{ year: firstPtYear }] = pts;
-        const { year: lastPtYear } = pts.at(-1);
-
-        // Optional Area Fill
+        // Optional Area Fill (closes along previous series' baseline when stacked)
         if (s.areaColor) {
-          const areaD = [
-            `M ${xScale(firstPtYear)} ${innerH}`,
-            ...pts.map(p => `L ${xScale(p.year)} ${yScale(p.val)}`),
-            `L ${xScale(lastPtYear)} ${innerH}`,
-            'Z'
-          ].join(' ');
+          const topEdge = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(p.year)} ${yScale(p.val)}`);
+          const bottomEdge = [...pts].reverse().map(p => `L ${xScale(p.year)} ${yScale(p.base)}`);
+          const areaD = [...topEdge, ...bottomEdge, 'Z'].join(' ');
+
           g.appendChild(createSvgElement('path', {
             d: areaD,
             fill: s.areaColor,
@@ -1143,148 +1154,6 @@
       container.appendChild(svg);
     }
 
-    // Stacked Bar Chart Renderer for Chart 3 (BBC Income 1990–2006, Y starts at 0)
-    function renderIncomeStackedChart() {
-      const container = document.getElementById('chart3');
-      container.innerHTML = '';
-      const incomeData = dataset.filter(d => d.year <= INCOME_END_YEAR);
-      const width = container.clientWidth || LINE_CHART_DEFAULT_WIDTH;
-      const height = container.clientHeight || CHART_DEFAULT_HEIGHT;
-      const margin = BAR_CHART_MARGIN;
-      const innerW = width - margin.left - margin.right;
-      const innerH = height - margin.top - margin.bottom;
-
-      const svg = createSvgElement('svg', { viewBox: `0 0 ${width} ${height}` });
-      const g = createSvgElement('g', { transform: `translate(${margin.left},${margin.top})` });
-      svg.appendChild(g);
-
-      const yMax = state.isReal ? MAX_INCOME_REAL_M : MAX_INCOME_NOMINAL_M;
-      const yScale = (val) => innerH - ((val - AXIS_ORIGIN_ZERO) / (yMax - AXIS_ORIGIN_ZERO)) * innerH;
-
-      // Gridlines starting at 0
-      for (let i = 0; i <= Y_AXIS_TICK_COUNT; i++) {
-        const val = AXIS_ORIGIN_ZERO + ((yMax - AXIS_ORIGIN_ZERO) * i) / Y_AXIS_TICK_COUNT;
-        const y = yScale(val);
-        g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: y, y2: y, class: 'grid-line' }));
-        const label = createSvgElement('text', {
-          x: Y_AXIS_LABEL_OFFSET_X,
-          y: y + Y_AXIS_LABEL_OFFSET_Y,
-          'text-anchor': 'end',
-          class: 'axis-text'
-        });
-        label.textContent = `£${Math.round(val).toLocaleString('en-GB')}m`;
-        g.appendChild(label);
-      }
-
-      g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: innerH, y2: innerH, class: 'axis-line' }));
-
-      const slotW = innerW / incomeData.length;
-      const barW = Math.max(MIN_BAR_WIDTH_PX, slotW * BAR_WIDTH_RATIO);
-
-      incomeData.forEach((d, idx) => {
-        const xCenter = idx * slotW + slotW / 2;
-        const xLeft = xCenter - barW / 2;
-        const isSelected = d.year === state.selectedYear;
-
-        if (d.year % X_AXIS_EVEN_YEAR_MODULO === 0) {
-          const lbl = createSvgElement('text', {
-            x: xCenter,
-            y: innerH + X_AXIS_LABEL_OFFSET_Y,
-            'text-anchor': 'middle',
-            class: 'axis-text'
-          });
-          lbl.textContent = `'${String(d.year).slice(-2)}`;
-          g.appendChild(lbl);
-        }
-
-        if (isSelected) {
-          g.appendChild(createSvgElement('rect', {
-            x: xLeft - SELECTED_BAR_PAD_PX,
-            y: 0,
-            width: barW + SELECTED_BAR_PAD_PX * 2,
-            height: innerH,
-            fill: COLORS.black,
-            opacity: SELECTED_BAR_HIGHLIGHT_OPACITY,
-            rx: SELECTED_BAR_CORNER_RADIUS
-          }));
-        }
-
-        const segments = [
-          {
-            key: 'licence',
-            name: 'Licence Fee',
-            val: state.hiddenSeries.has('licence') ? 0 : (state.isReal ? d.income.realLicence : d.income.licence) ?? 0,
-            isInterpolated: d.income.licenceInterpolated,
-            color: COLORS.skyBlue
-          },
-          {
-            key: 'world',
-            name: 'World Service',
-            val: state.hiddenSeries.has('world') ? 0 : (state.isReal ? d.income.realWorld : d.income.world) ?? 0,
-            isInterpolated: d.income.worldInterpolated,
-            color: COLORS.orange
-          },
-          {
-            key: 'commercial',
-            name: 'Commercial',
-            val: state.hiddenSeries.has('commercial') ? 0 : (state.isReal ? d.income.realCommercial : d.income.commercial) ?? 0,
-            isInterpolated: d.income.commercialInterpolated,
-            color: COLORS.vermilion
-          }
-        ];
-
-        let cumY = innerH;
-        segments.forEach(seg => {
-          if (seg.val <= 0) return;
-          const barH = (seg.val / yMax) * innerH;
-          cumY -= barH;
-          g.appendChild(createSvgElement('rect', {
-            x: xLeft,
-            y: cumY,
-            width: barW,
-            height: barH,
-            fill: seg.color,
-            opacity: seg.isInterpolated ? INTERPOLATED_BAR_OPACITY : 1,
-            stroke: isSelected ? COLORS.black : '#ffffff',
-            'stroke-width': isSelected ? SELECTED_BAR_STROKE_WIDTH : DEFAULT_BAR_STROKE_WIDTH,
-            'stroke-dasharray': seg.isInterpolated ? '3,2' : 'none'
-          }));
-        });
-
-        // Hover Hitbox
-        const hit = createSvgElement('rect', {
-          x: idx * slotW,
-          y: 0,
-          width: slotW,
-          height: innerH,
-          fill: 'transparent',
-          style: 'cursor: pointer;'
-        });
-        hit.addEventListener('mousemove', (e) => {
-          const l = state.isReal ? d.income.realLicence : d.income.licence;
-          const w = state.isReal ? d.income.realWorld : d.income.world;
-          const c = state.isReal ? d.income.realCommercial : d.income.commercial;
-          const tot = (l ?? 0) + (w ?? 0) + (c ?? 0);
-          const lBadge = d.income.licenceInterpolated ? '<span class="tt-badge">est.</span>' : '';
-          const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">est.</span>' : '';
-          const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">est.</span>' : '';
-
-          showTooltip(e, `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:${lBadge}</span><strong>${l !== null ? '£' + l.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:${wBadge}</span><strong>${w !== null ? '£' + w.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:${cBadge}</span><strong>${c !== null ? '£' + c.toFixed(COMPACT_DECIMALS) + 'm' : 'N/A'}</strong></div>
-            <div class="tt-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><span>Total:</span><strong>£${tot.toFixed(COMPACT_DECIMALS)}m</strong></div>`);
-        });
-        hit.addEventListener('mouseenter', () => {
-          if (state.selectedYear !== d.year) setSelectedYear(d.year);
-        });
-        hit.addEventListener('mouseleave', hideTooltip);
-        g.appendChild(hit);
-      });
-
-      container.appendChild(svg);
-    }
-
     // Render All 4 Charts
     function renderAllCharts() {
       document.getElementById('legFeePrimary').textContent = state.isReal ? 'Fee (Real)' : 'Fee (Nominal)';
@@ -1337,12 +1206,60 @@
           const gross = (fee * d.issued) / ONE_MILLION;
           return `<div class="tt-year"><span>${d.year}</span><span>UK Licences</span></div>
             <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.bluishGreen}"></i>Licences in Force:</span><strong>${fmtInt(d.issued)}</strong></div>
-            <div class="tt-row"><span>Implied Gross Yield:</span><strong>£${Math.round(gross).toLocaleString('en-GB')}m</strong></div>`;
+            <div class="tt-row"><span>Implied Gross Yield:</span><strong>${fmtMillionsCurrency(gross, ZERO_DECIMALS)}</strong></div>`;
         }
       });
 
-      // Chart 3: BBC Income Breakdown (Y starts at 0)
-      renderIncomeStackedChart();
+      // Chart 3: BBC Income by Source (Stacked Line Chart, Y-axis in £bn starting at 0, X-axis every 5 years)
+      const incomeYMax = state.isReal ? MAX_INCOME_REAL_M : MAX_INCOME_NOMINAL_M;
+      renderLineChart({
+        containerId: 'chart3',
+        data: dataset,
+        yMax: incomeYMax,
+        yFormat: v => `£${(v / ONE_THOUSAND).toFixed(COMPACT_DECIMALS)}bn`,
+        stacked: true,
+        seriesList: [
+          {
+            key: 'licence',
+            color: COLORS.skyBlue,
+            areaColor: COLORS.skyBlue,
+            strokeWidth: PRIMARY_STROKE_WIDTH,
+            accessor: d => d.income ? (state.isReal ? d.income.realLicence : d.income.licence) : null
+          },
+          {
+            key: 'world',
+            color: COLORS.orange,
+            areaColor: COLORS.orange,
+            strokeWidth: DEFAULT_STROKE_WIDTH,
+            accessor: d => d.income ? (state.isReal ? d.income.realWorld : d.income.world) : null
+          },
+          {
+            key: 'commercial',
+            color: COLORS.vermilion,
+            areaColor: COLORS.vermilion,
+            strokeWidth: DEFAULT_STROKE_WIDTH,
+            accessor: d => d.income ? (state.isReal ? d.income.realCommercial : d.income.commercial) : null
+          }
+        ],
+        tooltipBuilder: d => {
+          if (!d.income) {
+            return `<div class="tt-year"><span>${d.year}</span><span>Not Reported</span></div>`;
+          }
+          const l = state.isReal ? d.income.realLicence : d.income.licence;
+          const w = state.isReal ? d.income.realWorld : d.income.world;
+          const c = state.isReal ? d.income.realCommercial : d.income.commercial;
+          const tot = (l ?? 0) + (w ?? 0) + (c ?? 0);
+          const lBadge = d.income.licenceInterpolated ? '<span class="tt-badge">est.</span>' : '';
+          const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">est.</span>' : '';
+          const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">est.</span>' : '';
+
+          return `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:${lBadge}</span><strong>${fmtMillionsCurrency(l, COMPACT_DECIMALS)}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:${wBadge}</span><strong>${fmtMillionsCurrency(w, COMPACT_DECIMALS)}</strong></div>
+            <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:${cBadge}</span><strong>${fmtMillionsCurrency(c, COMPACT_DECIMALS)}</strong></div>
+            <div class="tt-row" style="margin-top:4px;border-top:1px solid rgba(255,255,255,0.2);padding-top:4px;"><span>Total:</span><strong>${fmtMillionsCurrency(tot, COMPACT_DECIMALS)}</strong></div>`;
+        }
+      });
 
       // Chart 4: BBC Employees (Y starts at 0)
       renderLineChart({
@@ -1398,7 +1315,7 @@
     yearDisplayEl.addEventListener('change', (e) => {
       setSelectedYear(Number(e.target.value));
     });
-
+ß
     // Interactive Legend Toggles
     document.querySelectorAll('.legend-item[data-series]').forEach(el => {
       el.addEventListener('click', () => {
