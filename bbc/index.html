@@ -510,6 +510,7 @@
     // Domain & Formatting Constants
     const START_YEAR = 1990;
     const END_YEAR = 2026;
+    const KPI_BASELINE_YEAR = 1995;
     const INCOME_END_YEAR = 2026;
     const DEFAULT_INFLATION_MULTIPLIER = 1;
 
@@ -860,7 +861,7 @@
       };
     });
 
-    const [baselineRecord] = dataset;
+    const baselineRecord = dataset.find(item => item.year === KPI_BASELINE_YEAR);
 
     // Application State
     const state = {
@@ -915,14 +916,14 @@
       const feeDiffPct = (((feeVal - baseFee) / baseFee) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
       document.getElementById('kpiFee').textContent = fmtGBP(feeVal, CURRENCY_DECIMALS);
       document.getElementById('kpiFeeSub').textContent =
-        `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `2026 Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${START_YEAR}`;
+        `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `2026 Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${KPI_BASELINE_YEAR}`;
 
       // 2. Licences in Force
       const issuedDiffPct = (((currentRecord.issued - baselineRecord.issued) / baselineRecord.issued) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
       const grossRevM = (feeVal * currentRecord.issued) / ONE_MILLION;
       document.getElementById('kpiIssued').textContent = fmtMillions(currentRecord.issued);
       document.getElementById('kpiIssuedSub').textContent =
-        `${issuedDiffPct >= 0 ? '+' : ''}${issuedDiffPct}% vs ${START_YEAR} • Gross yield ~${fmtMillionsCurrency(grossRevM, ZERO_DECIMALS)}`;
+        `${issuedDiffPct >= 0 ? '+' : ''}${issuedDiffPct}% vs ${KPI_BASELINE_YEAR} • Gross yield ~${fmtMillionsCurrency(grossRevM, ZERO_DECIMALS)}`;
 
       // 3. BBC Income
       if (currentRecord.income) {
@@ -945,7 +946,7 @@
       const licPerEmp = Math.round(currentRecord.issued / currentRecord.employees);
       document.getElementById('kpiStaff').textContent = fmtInt(currentRecord.employees);
       document.getElementById('kpiStaffSub').textContent =
-        `${empDiffPct >= 0 ? '+' : ''}${empDiffPct}% vs ${START_YEAR} • ${licPerEmp.toLocaleString('en-GB')} licences / employee`;
+        `${empDiffPct >= 0 ? '+' : ''}${empDiffPct}% vs ${KPI_BASELINE_YEAR} • ${licPerEmp.toLocaleString('en-GB')} licences / employee`;
     }
 
     // SVG Helper
