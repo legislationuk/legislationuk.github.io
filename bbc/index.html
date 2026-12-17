@@ -364,6 +364,47 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
+
+    @media (max-width: 600px) {
+  body {
+    padding: 10px 0;
+  }
+
+  header,
+  .kpi-grid,
+  footer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  header {
+    margin-left: 12px;
+    margin-right: 12px;
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+
+  .charts-grid {
+    gap: 12px;
+  }
+
+  .chart-card {
+    padding: 14px 4px 12px 4px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .chart-header,
+  .legend {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .svg-wrapper {
+    height: 245px;
+  }
+}
   </style>
 </head>
 <body>
@@ -539,6 +580,8 @@
     const LINE_CHART_DEFAULT_WIDTH = 560;
     const CHART_DEFAULT_HEIGHT = 290;
     const LINE_CHART_MARGIN = { top: 14, right: 18, bottom: 28, left: 54 };
+    const LINE_CHART_MARGIN_MOBILE = { top: 12, right: 8, bottom: 24, left: 38 };
+    const MOBILE_BREAKPOINT_PX = 480;
 
     const PRIMARY_STROKE_WIDTH = 3;
     const DEFAULT_STROKE_WIDTH = 2.6;
@@ -1018,7 +1061,7 @@
       container.innerHTML = '';
       const width = container.clientWidth || LINE_CHART_DEFAULT_WIDTH;
       const height = container.clientHeight || CHART_DEFAULT_HEIGHT;
-      const margin = LINE_CHART_MARGIN;
+      const margin = width < MOBILE_BREAKPOINT_PX ? LINE_CHART_MARGIN_MOBILE : LINE_CHART_MARGIN;
       const innerW = width - margin.left - margin.right;
       const innerH = height - margin.top - margin.bottom;
 
