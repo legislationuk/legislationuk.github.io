@@ -460,7 +460,7 @@
     <article class="chart-card">
         <div class="chart-header">
             <div>
-                <div class="chart-title">BBC Income by Source</div>
+                <div class="chart-title">BBC Income</div>
                 <div class="chart-subtitle">Licence fee, World Service grant &amp; commercial return</div>
             </div>
         </div>
@@ -520,7 +520,7 @@
     <article class="chart-card">
         <div class="chart-header">
             <div>
-                <div class="chart-title">TV Licence Fee (£)</div>
+                <div class="chart-title">TV Licence Fee</div>
                 <div class="chart-subtitle" id="subChart1">Price of a colour TV licence peaked in <a href="#2007">2007</a> in real terms</div>
             </div>
         </div>
@@ -1103,9 +1103,9 @@
         }
 
         const label = createSvgElement('text', {
-          x,
+          x: isFinalYear ? x : x,
           y: innerH + X_AXIS_LABEL_OFFSET_Y,
-          'text-anchor': 'middle',
+          'text-anchor': isFinalYear ? 'end' : 'middle',
           class: 'axis-text'
         });
         label.textContent = year;
@@ -1271,7 +1271,7 @@
         }
       });
 
-      // Chart 3: BBC Income by Source (Stacked Line Chart, Y-axis in £bn starting at 0, X-axis every 5 years)
+      // Chart 3: BBC Income (Stacked Line Chart, Y-axis in £bn starting at 0, X-axis every 5 years)
       const incomeYMax = state.isReal ? MAX_INCOME_REAL_M : MAX_INCOME_NOMINAL_M;
       renderLineChart({
         containerId: 'chart3',
