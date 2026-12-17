@@ -1076,7 +1076,8 @@
       yMax,
       yFormat,
       tooltipBuilder,
-      stacked = false
+      stacked = false,
+      yStep = null
     }) {
       const container = document.getElementById(containerId);
       container.innerHTML = '';
@@ -1096,8 +1097,11 @@
       const yScale = (val) => innerH - ((val - AXIS_ORIGIN_ZERO) / (yMax - AXIS_ORIGIN_ZERO)) * innerH;
 
       // Horizontal Gridlines & Y Ticks starting at 0
-      for (let i = 0; i <= Y_AXIS_TICK_COUNT; i++) {
-        const val = AXIS_ORIGIN_ZERO + ((yMax - AXIS_ORIGIN_ZERO) * i) / Y_AXIS_TICK_COUNT;
+      const yTicks = yStep
+        ? Array.from({ length: Math.floor((yMax - AXIS_ORIGIN_ZERO) / yStep) + 1 }, (_, i) => AXIS_ORIGIN_ZERO + i * yStep)
+        : Array.from({ length: Y_AXIS_TICK_COUNT + 1 }, (_, i) => AXIS_ORIGIN_ZERO + ((yMax - AXIS_ORIGIN_ZERO) * i) / Y_AXIS_TICK_COUNT);
+
+      yTicks.forEach(val => {
         const y = yScale(val);
         g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: y, y2: y, class: 'grid-line' }));
         const label = createSvgElement('text', {
@@ -1108,7 +1112,7 @@
         });
         label.textContent = yFormat(val);
         g.appendChild(label);
-      }
+      });
 
       // X Axis & Year Ticks (suppress penultimate tick if it overlaps the final year label)
       g.appendChild(createSvgElement('line', { x1: 0, x2: innerW, y1: innerH, y2: innerH, class: 'axis-line' }));
@@ -1294,11 +1298,16 @@
 
       // Chart 3: BBC Income (Stacked Line Chart, Y-axis in £bn starting at 0, X-axis every 5 years)
       const incomeYMax = state.isReal ? MAX_INCOME_REAL_M : MAX_INCOME_NOMINAL_M;
+      const isEdgeToEdge = window.innerWidth <= 600;
       renderLineChart({
         containerId: 'chart3',
         data: dataset,
         yMax: incomeYMax,
-        yFormat: v => `£${(v / ONE_THOUSAND).toFixed(COMPACT_DECIMALS)}bn`,
+        yStep: 1000,
+        yFormat: v => {
+          const bn = Number((v / ONE_THOUSAND).toFixed(COMPACT_DECIMALS));
+          return `£${bn}${isEdgeToEdge ? 'bn' : 'bn'}`;
+        },
         stacked: true,
         seriesList: [
           {
