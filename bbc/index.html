@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBC & UK TV Licence Financial Dashboard (1990–2026)</title>
+  <title>BBC & TV Licence Financial Dashboard (1990–2026)</title>
   <style>
     :root {
       /* Core Okabe–Ito Palette */
@@ -116,13 +116,13 @@
 
     /* Year Scrubber */
     .scrubber-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--oi-blue-bg);
-      border: 1px solid rgba(0, 114, 178, 0.25);
-      padding: 8px 16px;
-      border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--oi-blue-bg);
+        border: 1px solid rgba(0, 114, 178, 0.25);
+        padding: 8px 16px;
+        border-radius: 10px;
     }
 
     .scrubber-box label {
@@ -405,13 +405,28 @@
     height: 245px;
   }
 }
+
+@media (min-width: 640px) and (min-height: 640px) {
+  .kpi-grid {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    z-index: 100;
+    background-color: var(--bg-page);
+    padding-top: 12px;
+    padding-bottom: 12px;
+    margin-top: -12px;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  }
+}
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="title-group">
-        <h1>BBC &amp; UK TV Licence (1990–2026)</h1>
+        <h1>BBC &amp; TV Licence (1990–2026)</h1>
         <p>You can't make good decisions without good data</p>
       </div>
 
@@ -431,22 +446,22 @@
 
     <!-- Dynamic KPI Summary Cards -->
     <section class="kpi-grid" id="kpiGrid">
-        <div class="kpi-card orange">
+        <div class="kpi-card orange" id="kpiIncomeCard">
             <div class="kpi-label">BBC Income</div>
             <div class="kpi-value" id="kpiIncome">—</div>
             <div class="kpi-sub" id="kpiIncomeSub">—</div>
         </div>
-        <div class="kpi-card purple">
+        <div class="kpi-card purple" id="kpiStaffCard">
             <div class="kpi-label">BBC Employees</div>
             <div class="kpi-value" id="kpiStaff">—</div>
             <div class="kpi-sub" id="kpiStaffSub">—</div>
         </div>
-        <div class="kpi-card green">
+        <div class="kpi-card green" id="kpiIssuedCard">
             <div class="kpi-label">Licences in Force</div>
             <div class="kpi-value" id="kpiIssued">—</div>
             <div class="kpi-sub" id="kpiIssuedSub">—</div>
         </div>
-        <div class="kpi-card blue">
+        <div class="kpi-card blue" id="kpiFeeCard">
             <div class="kpi-label">Annual TV Licence Fee</div>
             <div class="kpi-value" id="kpiFee">—</div>
             <div class="kpi-sub" id="kpiFeeSub">—</div>
@@ -953,13 +968,19 @@
       const currentRecord = dataset.find(item => item.year === state.selectedYear);
       if (!currentRecord || !baselineRecord) return;
 
+    const yr = state.selectedYear;
+    document.querySelector('#kpiIncomeCard .kpi-label').textContent = `${yr} BBC Income`;
+    document.querySelector('#kpiStaffCard .kpi-label').textContent = `${yr} BBC Employees`;
+    document.querySelector('#kpiIssuedCard .kpi-label').textContent = `${yr} Licences in Force`;
+    document.querySelector('#kpiFeeCard .kpi-label').textContent = `${yr} Annual TV Licence Fee`;
+
       // 1. Licence Fee
       const feeVal = state.isReal ? currentRecord.realFee : currentRecord.nominalFee;
       const baseFee = state.isReal ? baselineRecord.realFee : baselineRecord.nominalFee;
       const feeDiffPct = (((feeVal - baseFee) / baseFee) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
       document.getElementById('kpiFee').textContent = fmtGBP(feeVal, CURRENCY_DECIMALS);
       document.getElementById('kpiFeeSub').textContent =
-        `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `2026 Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${KPI_BASELINE_YEAR}`;
+        `${state.isReal ? `Nominal: ${fmtGBP(currentRecord.nominalFee, CURRENCY_DECIMALS)}` : `Real: ${fmtGBP(currentRecord.realFee, CURRENCY_DECIMALS)}`} • ${feeDiffPct >= 0 ? '+' : ''}${feeDiffPct}% vs ${KPI_BASELINE_YEAR}`;
 
       // 2. Licences in Force
       const issuedDiffPct = (((currentRecord.issued - baselineRecord.issued) / baselineRecord.issued) * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS);
@@ -978,7 +999,7 @@
         const estTag = hasInterpolated ? ' (est.)' : '';
         document.getElementById('kpiIncome').textContent = `${fmtMillionsCurrency(total, ZERO_DECIMALS)}${estTag}`;
         document.getElementById('kpiIncomeSub').textContent =
-          `Licence: ${fmtMillionsCurrency(l, ZERO_DECIMALS)} • World: ${fmtMillionsCurrency(w, ZERO_DECIMALS)} • Comm: ${c !== null ? fmtMillionsCurrency(c, ZERO_DECIMALS) : 'N/A'}`;
+          `TV Licence: ${fmtMillionsCurrency(l, ZERO_DECIMALS)} • World Service: ${fmtMillionsCurrency(w, ZERO_DECIMALS)} • Commercial: ${c !== null ? fmtMillionsCurrency(c, ZERO_DECIMALS) : 'N/A'}`;
       } else {
         document.getElementById('kpiIncome').textContent = 'Not Reported';
         document.getElementById('kpiIncomeSub').textContent = `Income breakdown covers ${START_YEAR}–${INCOME_END_YEAR}`;
@@ -1314,7 +1335,7 @@
           const wBadge = d.income.worldInterpolated ? '<span class="tt-badge">est.</span>' : '';
           const cBadge = d.income.commercialInterpolated ? '<span class="tt-badge">est.</span>' : '';
 
-          return `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? '2026 Real' : 'Nominal'}</span></div>
+          return `<div class="tt-year"><span>${d.year}</span><span>${state.isReal ? 'Real' : 'Nominal'}</span></div>
             <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.skyBlue}"></i>Licence Fee:${lBadge}</span><strong>${fmtMillionsCurrency(l, COMPACT_DECIMALS)}</strong></div>
             <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.orange}"></i>World Service:${wBadge}</span><strong>${fmtMillionsCurrency(w, COMPACT_DECIMALS)}</strong></div>
             <div class="tt-row"><span><i class="tt-dot" style="background:${COLORS.vermilion}"></i>Commercial:${cBadge}</span><strong>${fmtMillionsCurrency(c, COMPACT_DECIMALS)}</strong></div>
