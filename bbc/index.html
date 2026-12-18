@@ -582,6 +582,9 @@
     box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
   }
 }
+#compareTool {
+    scroll-margin-top: 145px;
+  }
   </style>
 </head>
 <body>
@@ -718,8 +721,8 @@
     <article class="chart-card decomp-card" id="compareTool">
       <div class="chart-header">
         <div>
-            <div class="chart-title">Compare Two Years (Price vs Licences in Force)</div>
-            <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence price or the change in number of licences that caused the most change in revenue?</div>
+            <div class="chart-title">Compare Two Years (Fee vs Licences in Force)</div>
+            <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence fee or the change in number of licences that caused the most change in revenue?</div>
         </div>
       </div>
 
@@ -765,7 +768,7 @@
 
       <div class="decomp-impacts">
         <div class="decomp-impact-item" id="decompPriceImpact">
-          <div class="decomp-impact-label">Price Change Effect on Revenue</div>
+          <div class="decomp-impact-label">Fee Change Effect on Revenue</div>
           <div class="decomp-impact-val" id="decompPricePct">—</div>
           <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
         </div>
@@ -1745,9 +1748,9 @@
       document.getElementById('decompLaterRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Bottom Summary Metrics
-      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Price Change Effect on Revenue`;
-      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Licences in Force Effect on Revenue`;
-      document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Relative Impact on Revenue`;
+      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `FEE: ${yrA} to ${yrB} Fee Change Effect on Revenue`;
+      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `LICENCES: ${yrA} to ${yrB} Licences in Force Effect on Revenue`;
+      document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `MULTIPLIER: ${yrA} to ${yrB} Relative Impact on Revenue`;
 
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
       document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee (${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} to ${fmtGBP(costB, DECOMP_PRICE_DECIMALS)})`;
