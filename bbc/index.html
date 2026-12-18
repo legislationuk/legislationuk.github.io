@@ -1769,10 +1769,6 @@
       // Stage 2: Later Year Modeled at Earlier Price (Both Realisation Rates)
       document.getElementById('decompModeledTag').textContent = `Model: ${yrA} Fee & ${yrB} Licences`;
       document.getElementById('decompModeledRev').textContent = `£${modeledRev1.toFixed(CURRENCY_DECIMALS)}bn / £${modeledRev2.toFixed(CURRENCY_DECIMALS)}bn`;
-      //document.getElementById('decompModeledRev1').textContent = `£${modeledRev1.toFixed(CURRENCY_DECIMALS)}bn`;
-      //document.getElementById('decompModeledRatio1').textContent = `At ${yrA} ${RATIO_NAME.toLowerCase()}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
-      //document.getElementById('decompModeledRev2').textContent = `£${modeledRev2.toFixed(CURRENCY_DECIMALS)}bn`;
-      //document.getElementById('decompModeledRatio2').textContent = `At ${yrB} ${RATIO_NAME.toLowerCase()}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
       document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
 document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
