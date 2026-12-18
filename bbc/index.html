@@ -718,8 +718,8 @@
     <article class="chart-card decomp-card" id="decompTool">
       <div class="chart-header">
         <div>
-            <div class="chart-title">Compare Two Years (Price vs. Users)</div>
-            <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence price or the change in number of licences that caused the change in revenue?</div>
+            <div class="chart-title">Compare Two Years (Price vs Licences in Force)</div>
+            <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence price or the change in number of licences that caused the most change in revenue?</div>
         </div>
       </div>
 
@@ -764,17 +764,17 @@
       </div>
 
       <div class="decomp-impacts">
-        <div class="decomp-impact-item">
-          <div class="decomp-impact-label">Price Change Effect</div>
+        <div class="decomp-impact-item" id="decompPriceImpact">
+          <div class="decomp-impact-label">Price Change Effect on Revenue</div>
           <div class="decomp-impact-val" id="decompPricePct">—</div>
           <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
         </div>
-        <div class="decomp-impact-item">
-          <div class="decomp-impact-label">User Count Effect</div>
+        <div class="decomp-impact-item" id="decompUserImpact">
+          <div class="decomp-impact-label">Licences in Force Effect on Revenue</div>
           <div class="decomp-impact-val" id="decompUserPct">—</div>
           <div class="decomp-impact-sub" id="decompUserAbs">—</div>
         </div>
-        <div class="decomp-impact-item">
+        <div class="decomp-impact-item" id="decompRelativeImpact">
           <div class="decomp-impact-label">Relative Impact</div>
           <div class="decomp-impact-val" id="decompMultiplier">—</div>
           <div class="decomp-impact-sub" id="decompMultiplierSub">—</div>
@@ -1721,34 +1721,39 @@
         return `£${Math.abs(v).toFixed(CURRENCY_DECIMALS)}bn ${v > 0 ? 'up' : 'down'}`;
       };
 
+      const DECOMP_PRICE_DECIMALS = 0;
       const RATIO_NAME = "Realisation rate";
       // Stage 1: Earlier Year Actual
       document.getElementById('decompEarlierTag').textContent = `${yrA} Actual`;
       document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
-      document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA)} fee`;
+      document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
       document.getElementById('decompEarlierRatio').textContent = `${RATIO_NAME}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 2: Later Year Modeled at Earlier Price
       document.getElementById('decompModeledTag').textContent = `${yrB} Modeled at ${yrA} Price`;
       document.getElementById('decompModeledRev').textContent = `£${modeledRevB.toFixed(CURRENCY_DECIMALS)}bn`;
-      document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA)} fee (held)`;
+      document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
       document.getElementById('decompModeledRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 3: Later Year Actual
       document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
-      document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB)} fee`;
+      document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
       document.getElementById('decompLaterRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Bottom Summary Metrics
+      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Price Change Effect on Revenue`;
+      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Licences in Force Effect on Revenue`;
+      document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `${yrA} to ${yrB} Relative Impact on Revenue`;
+
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
-      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from fee change`;
+      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee (${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} to ${fmtGBP(costB, DECOMP_PRICE_DECIMALS)})`;
 
       document.getElementById('decompUserPct').textContent = fmtDirectionPct(pctChangeByUsers);
-      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from user change`;
+      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from change in licences in force (${inforceA.toFixed(CURRENCY_DECIMALS)}m to ${inforceB.toFixed(CURRENCY_DECIMALS)}m)`;
 
       if (Math.abs(changeByUsers) < 0.0001) {
         document.getElementById('decompMultiplier').textContent = 'N/A';
@@ -1758,8 +1763,8 @@
         document.getElementById('decompMultiplier').textContent = `${ratio.toFixed(CURRENCY_DECIMALS)}×`;
         document.getElementById('decompMultiplierSub').textContent =
           ratio >= 1
-            ? `Price had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of users`
-            : `Price had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of users (smaller)`;
+            ? `The price change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force`
+            : `The price change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force (smaller)`;
       }
     }
 
