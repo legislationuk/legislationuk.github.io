@@ -484,14 +484,26 @@
       margin-top: 2px;
     }
 
-    .decomp-impacts {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+        .decomp-impacts-section {
       background: var(--bg-page);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 14px 16px;
+    }
+
+    .decomp-impacts-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--oi-black);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+     .decomp-impacts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
     }
 
     @media (max-width: 960px) {
@@ -772,26 +784,29 @@
         </div>
       </div>
 
-      <div class="decomp-impacts">
-        <div class="decomp-impact-item" id="decompUserImpact">
-          <div class="decomp-impact-label">Licences in Force Effect on Revenue</div>
-          <div class="decomp-impact-val" id="decompUserPct">—</div>
-          <div class="decomp-impact-sub" id="decompUserAbs">—</div>
-        </div>
-        <div class="decomp-impact-item" id="decompRateImpact">
-          <div class="decomp-impact-label">Realisation Rate Effect on Revenue</div>
-          <div class="decomp-impact-val" id="decompRatePct">—</div>
-          <div class="decomp-impact-sub" id="decompRateAbs">—</div>
-        </div>
-        <div class="decomp-impact-item" id="decompPriceImpact">
-          <div class="decomp-impact-label">Fee Change Effect on Revenue</div>
-          <div class="decomp-impact-val" id="decompPricePct">—</div>
-          <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
-        </div>
-        <div class="decomp-impact-item" id="decompRelativeImpact">
-          <div class="decomp-impact-label">Relative Impact</div>
-          <div class="decomp-impact-val" id="decompMultiplier">—</div>
-          <div class="decomp-impact-sub" id="decompMultiplierSub">—</div>
+      <div class="decomp-impacts-section">
+        <h3 class="decomp-impacts-heading">Effect on TV Licence Revenue</h3>
+        <div class="decomp-impacts">
+          <div class="decomp-impact-item" id="decompUserImpact">
+            <div class="decomp-impact-label">Licences in Force Effect on Revenue</div>
+            <div class="decomp-impact-val" id="decompUserPct">—</div>
+            <div class="decomp-impact-sub" id="decompUserAbs">—</div>
+          </div>
+          <div class="decomp-impact-item" id="decompRateImpact">
+            <div class="decomp-impact-label">Realisation Rate Effect on Revenue</div>
+            <div class="decomp-impact-val" id="decompRatePct">—</div>
+            <div class="decomp-impact-sub" id="decompRateAbs">—</div>
+          </div>
+          <div class="decomp-impact-item" id="decompPriceImpact">
+            <div class="decomp-impact-label">Fee Change Effect on Revenue</div>
+            <div class="decomp-impact-val" id="decompPricePct">—</div>
+            <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
+          </div>
+          <div class="decomp-impact-item" id="decompRelativeImpact">
+            <div class="decomp-impact-label">Relative Impact</div>
+            <div class="decomp-impact-val" id="decompMultiplier">—</div>
+            <div class="decomp-impact-sub" id="decompMultiplierSub">—</div>
+          </div>
         </div>
       </div>
 
@@ -1769,10 +1784,12 @@ document.getElementById('decompModeledRatio').textContent = `${RATIO_NAME}: ${(r
       document.getElementById('decompLaterRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Bottom Summary Metrics
-      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `FEE: ${yrA} to ${yrB} Fee Change Effect on Revenue`;
-      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `LICENCES: ${yrA} to ${yrB} Licences in Force Effect on Revenue`;
-      document.querySelector('#decompRateImpact .decomp-impact-label').textContent = `REALISATION RATE: ${yrA} to ${yrB} Realisation Rate Effect on Revenue`;
-      document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `MULTIPLIER: ${yrA} to ${yrB} Relative Impact on Revenue`;
+      // decomp-impacts-heading">Effect on TV Licence Revenue</h3>
+      document.querySelector('.decomp-impacts-heading').textContent = `Effect on TV Licence Revenue ${yrA} to ${yrB}`;
+      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `FEE`;
+      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `LICENCES`;
+      document.querySelector('#decompRateImpact .decomp-impact-label').textContent = `REALISATION RATE`;
+      document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `FEE IMPACT FACTOR`;
 
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
       document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee (${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} to ${fmtGBP(costB, DECOMP_PRICE_DECIMALS)})`;
@@ -1791,8 +1808,8 @@ document.getElementById('decompModeledRatio').textContent = `${RATIO_NAME}: ${(r
         document.getElementById('decompMultiplier').textContent = `${ratio.toFixed(CURRENCY_DECIMALS)}×`;
         document.getElementById('decompMultiplierSub').textContent =
           ratio >= 1
-            ? `The price change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force`
-            : `The price change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force (smaller)`;
+            ? `The fee change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force`
+            : `The fee change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force (smaller)`;
       }
     }
 
