@@ -365,6 +365,160 @@
       color: var(--text-muted);
     }
 
+        /* Decomposition Tool Card */
+    .decomp-card {
+      grid-column: 1 / -1;
+    }
+
+    .decomp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .decomp-select-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .decomp-select {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--oi-black);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .decomp-stages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .decomp-stages {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .decomp-stage {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .decomp-stage.earlier {
+      background: var(--oi-sky-blue-bg);
+      border-left: 5px solid var(--oi-sky-blue);
+    }
+
+    .decomp-stage.modeled {
+      background: var(--oi-orange-bg);
+      border-left: 5px solid var(--oi-orange);
+    }
+
+    .decomp-stage.later {
+      background: var(--oi-blue-bg);
+      border-left: 5px solid var(--oi-blue);
+    }
+
+    .decomp-stage-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    /* Large: Revenue */
+    .decomp-rev {
+      font-size: 1.95rem;
+      font-weight: 800;
+      color: var(--oi-black);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin: 6px 0 4px;
+    }
+
+    /* Medium: Licence Price */
+    .decomp-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Small: User Numbers */
+    .decomp-users {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .decomp-impacts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 720px) {
+      .decomp-impacts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .decomp-impact-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .decomp-impact-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .decomp-impact-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--oi-black);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .decomp-impact-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     @media (max-width: 600px) {
   body {
     padding: 10px 0;
@@ -550,6 +704,71 @@
             </span>
         </div>
         <div class="svg-wrapper" id="chart1"></div>
+    </article>
+
+        <!-- Tool 5: Real Licence Revenue Decomposition -->
+    <article class="chart-card decomp-card" id="decompTool">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Compare Two Years (Price vs. Users)</div>
+          <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence price or the change in number of licences that caused the change in revenue?</div>
+        </div>
+      </div>
+
+      <div class="decomp-controls">
+        <label class="decomp-select-group" for="decompStartYear">
+          <span>Earlier Year:</span>
+          <select id="decompStartYear" class="decomp-select"></select>
+        </label>
+        <label class="decomp-select-group" for="decompEndYear">
+          <span>Later Year:</span>
+          <select id="decompEndYear" class="decomp-select"></select>
+        </label>
+      </div>
+
+      <div class="decomp-stages">
+        <!-- Earlier Year Actual -->
+        <div class="decomp-stage earlier">
+          <div class="decomp-stage-tag" id="decompEarlierTag">2010 Actual</div>
+          <div class="decomp-rev" id="decompEarlierRev">—</div>
+          <div class="decomp-price" id="decompEarlierPrice">—</div>
+          <div class="decomp-users" id="decompEarlierUsers">—</div>
+        </div>
+
+        <!-- Later Year Modeled (at Earlier Price) -->
+        <div class="decomp-stage modeled">
+          <div class="decomp-stage-tag" id="decompModeledTag">2026 at 2010 Price</div>
+          <div class="decomp-rev" id="decompModeledRev">—</div>
+          <div class="decomp-price" id="decompModeledPrice">—</div>
+          <div class="decomp-users" id="decompModeledUsers">—</div>
+        </div>
+
+        <!-- Later Year Actual -->
+        <div class="decomp-stage later">
+          <div class="decomp-stage-tag" id="decompLaterTag">2026 Actual</div>
+          <div class="decomp-rev" id="decompLaterRev">—</div>
+          <div class="decomp-price" id="decompLaterPrice">—</div>
+          <div class="decomp-users" id="decompLaterUsers">—</div>
+        </div>
+      </div>
+
+      <div class="decomp-impacts">
+        <div class="decomp-impact-item">
+          <div class="decomp-impact-label">Price Change Effect</div>
+          <div class="decomp-impact-val" id="decompPricePct">—</div>
+          <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
+        </div>
+        <div class="decomp-impact-item">
+          <div class="decomp-impact-label">User Count Effect</div>
+          <div class="decomp-impact-val" id="decompUserPct">—</div>
+          <div class="decomp-impact-sub" id="decompUserAbs">—</div>
+        </div>
+        <div class="decomp-impact-item">
+          <div class="decomp-impact-label">Relative Impact</div>
+          <div class="decomp-impact-val" id="decompMultiplier">—</div>
+          <div class="decomp-impact-sub" id="decompMultiplierSub">—</div>
+        </div>
+      </div>
     </article>
 
     </main>
@@ -1424,6 +1643,110 @@
 
     // Responsive Redraw
     window.addEventListener('resize', renderAllCharts);
+
+        // Real Licence Revenue Decomposition Tool (Independent of state.selectedYear & state.isReal)
+    const decompStartEl = document.getElementById('decompStartYear');
+    const decompEndEl = document.getElementById('decompEndYear');
+
+    years.forEach(yr => {
+      const optStart = document.createElement('option');
+      optStart.value = yr;
+      optStart.textContent = yr;
+      decompStartEl.appendChild(optStart);
+
+      const optEnd = document.createElement('option');
+      optEnd.value = yr;
+      optEnd.textContent = yr;
+      decompEndEl.appendChild(optEnd);
+    });
+
+    decompStartEl.value = 2010;
+    decompEndEl.value = 2026;
+
+    function updateDecompTool() {
+      let yrA = Number(decompStartEl.value);
+      let yrB = Number(decompEndEl.value);
+
+      // Keep Earlier Year strictly before Later Year
+      if (yrA >= yrB) {
+        if (yrA < END_YEAR) {
+          yrB = yrA + 1;
+          decompEndEl.value = yrB;
+        } else {
+          yrA = END_YEAR - 1;
+          decompStartEl.value = yrA;
+        }
+      }
+
+      const recA = dataset.find(d => d.year === yrA);
+      const recB = dataset.find(d => d.year === yrB);
+      if (!recA || !recB || !recA.income || !recB.income) return;
+
+      const costA = recA.realFee; // £
+      const costB = recB.realFee; // £
+      const revA = recA.income.realLicence / ONE_THOUSAND; // £bn
+      const revB = recB.income.realLicence / ONE_THOUSAND; // £bn
+      const inforceA = recA.issued / ONE_MILLION; // million
+      const inforceB = recB.issued / ONE_MILLION; // million
+
+      // Expected vs actual collection ratio in later year
+      const expectedRevB = (inforceB * costB) / ONE_THOUSAND;
+      const collectionRatioB = revB / expectedRevB;
+
+      // Modeled later-year revenue if earlier-year real fee had been maintained
+      const modeledRevB = ((inforceB * costA) / ONE_THOUSAND) * collectionRatioB;
+
+      // Signed revenue deltas relative to earlier year (positive = rise, negative = fall)
+      const changeByUsers = modeledRevB - revA;
+      const changeByPrice = revB - modeledRevB;
+
+      const pctChangeByUsers = (changeByUsers / revA) * PERCENT_MULTIPLIER;
+      const pctChangeByPrice = (changeByPrice / revA) * PERCENT_MULTIPLIER;
+
+      const fmtSignedPct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(CURRENCY_DECIMALS)}%`;
+      const fmtSignedBn = (v) => `${v >= 0 ? '+' : '-'}£${Math.abs(v).toFixed(CURRENCY_DECIMALS)}bn`;
+
+      // Stage 1: Earlier Year Actual
+      document.getElementById('decompEarlierTag').textContent = `${yrA} Actual`;
+      document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
+      document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA)} fee`;
+      document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+
+      // Stage 2: Later Year Modeled at Earlier Price
+      document.getElementById('decompModeledTag').textContent = `${yrB} at ${yrA} Price`;
+      document.getElementById('decompModeledRev').textContent = `£${modeledRevB.toFixed(CURRENCY_DECIMALS)}bn`;
+      document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA)} fee (held)`;
+      document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+
+      // Stage 3: Later Year Actual
+      document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
+      document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
+      document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB)} fee`;
+      document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+
+      // Bottom Summary Metrics
+      document.getElementById('decompPricePct').textContent = fmtSignedPct(pctChangeByPrice);
+      document.getElementById('decompPriceAbs').textContent = `${fmtSignedBn(changeByPrice)} from fee change`;
+
+      document.getElementById('decompUserPct').textContent = fmtSignedPct(pctChangeByUsers);
+      document.getElementById('decompUserAbs').textContent = `${fmtSignedBn(changeByUsers)} from user change`;
+
+      if (Math.abs(changeByUsers) < 0.0001) {
+        document.getElementById('decompMultiplier').textContent = 'N/A';
+        document.getElementById('decompMultiplierSub').textContent = 'No change in user count';
+      } else {
+        const ratio = Math.abs(changeByPrice) / Math.abs(changeByUsers);
+        document.getElementById('decompMultiplier').textContent = `${ratio.toFixed(CURRENCY_DECIMALS)}×`;
+        document.getElementById('decompMultiplierSub').textContent =
+          ratio >= 1
+            ? `Price had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of users`
+            : `Price had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of users (smaller)`;
+      }
+    }
+
+    decompStartEl.addEventListener('change', updateDecompTool);
+    decompEndEl.addEventListener('change', updateDecompTool);
+    updateDecompTool();
 
     // Initial Render
     updateKPIs();
