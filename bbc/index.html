@@ -1721,26 +1721,27 @@
         return `£${Math.abs(v).toFixed(CURRENCY_DECIMALS)}bn ${v > 0 ? 'up' : 'down'}`;
       };
 
+      const RATIO_NAME = "Realisation rate";
       // Stage 1: Earlier Year Actual
       document.getElementById('decompEarlierTag').textContent = `${yrA} Actual`;
       document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA)} fee`;
       document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-      document.getElementById('decompEarlierRatio').textContent = `Collection ratio: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+      document.getElementById('decompEarlierRatio').textContent = `${RATIO_NAME}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 2: Later Year Modeled at Earlier Price
       document.getElementById('decompModeledTag').textContent = `${yrB} Modeled at ${yrA} Price`;
       document.getElementById('decompModeledRev').textContent = `£${modeledRevB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-      document.getElementById('decompModeledRatio').textContent = `Collection ratio: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+      document.getElementById('decompModeledRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 3: Later Year Actual
       document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB)} fee`;
       document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-      document.getElementById('decompLaterRatio').textContent = `Collection ratio: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+      document.getElementById('decompLaterRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Bottom Summary Metrics
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
