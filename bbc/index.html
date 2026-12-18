@@ -426,9 +426,9 @@
       justify-content: space-between;
     }
 
-    .decomp-stage.earlier {
-      background: var(--oi-sky-blue-bg);
-      border-left: 5px solid var(--oi-sky-blue);
+       .decomp-stage.actual {
+      background: var(--oi-yellow-bg);
+      border-left: 5px solid var(--oi-yellow);
     }
 
     .decomp-stage.modeled {
@@ -436,9 +436,17 @@
       border-left: 5px solid var(--oi-orange);
     }
 
-    .decomp-stage.later {
-      background: var(--oi-blue-bg);
-      border-left: 5px solid var(--oi-blue);
+    .decomp-stage.modeled .decomp-rev,
+    .decomp-stage.modeled .decomp-price {
+      color: var(--text-muted);
+    }
+
+    .decomp-ratio {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
     }
 
     .decomp-stage-tag {
@@ -710,45 +718,48 @@
     <article class="chart-card decomp-card" id="decompTool">
       <div class="chart-header">
         <div>
-          <div class="chart-title">Compare Two Years (Price vs. Users)</div>
-          <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence price or the change in number of licences that caused the change in revenue?</div>
+          <div class="chart-title">Real Licence Revenue Bridge (Price vs. Users)</div>
+          <div class="chart-subtitle">Inflation-adjusted (2026 £) breakdown isolating fee changes from licences in force</div>
         </div>
       </div>
 
       <div class="decomp-controls">
-        <label class="decomp-select-group" for="decompStartYear">
-          <span>Earlier Year:</span>
-          <select id="decompStartYear" class="decomp-select"></select>
+        <label class="decomp-select-group" for="decompYear1">
+          <span>Year 1:</span>
+          <select id="decompYear1" class="decomp-select"></select>
         </label>
-        <label class="decomp-select-group" for="decompEndYear">
-          <span>Later Year:</span>
-          <select id="decompEndYear" class="decomp-select"></select>
+        <label class="decomp-select-group" for="decompYear2">
+          <span>Year 2:</span>
+          <select id="decompYear2" class="decomp-select"></select>
         </label>
       </div>
 
       <div class="decomp-stages">
         <!-- Earlier Year Actual -->
-        <div class="decomp-stage earlier">
+        <div class="decomp-stage actual">
           <div class="decomp-stage-tag" id="decompEarlierTag">2010 Actual</div>
           <div class="decomp-rev" id="decompEarlierRev">—</div>
           <div class="decomp-price" id="decompEarlierPrice">—</div>
           <div class="decomp-users" id="decompEarlierUsers">—</div>
+          <div class="decomp-ratio" id="decompEarlierRatio">—</div>
         </div>
 
         <!-- Later Year Modeled (at Earlier Price) -->
         <div class="decomp-stage modeled">
-          <div class="decomp-stage-tag" id="decompModeledTag">2026 at 2010 Price</div>
+          <div class="decomp-stage-tag" id="decompModeledTag">2026 Modeled at 2010 Price</div>
           <div class="decomp-rev" id="decompModeledRev">—</div>
           <div class="decomp-price" id="decompModeledPrice">—</div>
           <div class="decomp-users" id="decompModeledUsers">—</div>
+          <div class="decomp-ratio" id="decompModeledRatio">—</div>
         </div>
 
         <!-- Later Year Actual -->
-        <div class="decomp-stage later">
+        <div class="decomp-stage actual">
           <div class="decomp-stage-tag" id="decompLaterTag">2026 Actual</div>
           <div class="decomp-rev" id="decompLaterRev">—</div>
           <div class="decomp-price" id="decompLaterPrice">—</div>
           <div class="decomp-users" id="decompLaterUsers">—</div>
+          <div class="decomp-ratio" id="decompLaterRatio">—</div>
         </div>
       </div>
 
@@ -770,6 +781,7 @@
         </div>
       </div>
     </article>
+
 
     </main>
 
@@ -1644,39 +1656,32 @@
     // Responsive Redraw
     window.addEventListener('resize', renderAllCharts);
 
-        // Real Licence Revenue Decomposition Tool (Independent of state.selectedYear & state.isReal)
-    const decompStartEl = document.getElementById('decompStartYear');
-    const decompEndEl = document.getElementById('decompEndYear');
+    // Real Licence Revenue Decomposition Tool (Independent of state.selectedYear & state.isReal)        
+    const decompYear1El = document.getElementById('decompYear1');
+    const decompYear2El = document.getElementById('decompYear2');
 
     years.forEach(yr => {
-      const optStart = document.createElement('option');
-      optStart.value = yr;
-      optStart.textContent = yr;
-      decompStartEl.appendChild(optStart);
+      const opt1 = document.createElement('option');
+      opt1.value = yr;
+      opt1.textContent = yr;
+      decompYear1El.appendChild(opt1);
 
-      const optEnd = document.createElement('option');
-      optEnd.value = yr;
-      optEnd.textContent = yr;
-      decompEndEl.appendChild(optEnd);
+      const opt2 = document.createElement('option');
+      opt2.value = yr;
+      opt2.textContent = yr;
+      decompYear2El.appendChild(opt2);
     });
 
-    decompStartEl.value = 2010;
-    decompEndEl.value = 2026;
+    decompYear1El.value = 2010;
+    decompYear2El.value = 2026;
 
     function updateDecompTool() {
-      let yrA = Number(decompStartEl.value);
-      let yrB = Number(decompEndEl.value);
+      const y1 = Number(decompYear1El.value);
+      const y2 = Number(decompYear2El.value);
 
-      // Keep Earlier Year strictly before Later Year
-      if (yrA >= yrB) {
-        if (yrA < END_YEAR) {
-          yrB = yrA + 1;
-          decompEndEl.value = yrB;
-        } else {
-          yrA = END_YEAR - 1;
-          decompStartEl.value = yrA;
-        }
-      }
+      // Determine earlier year (yrA) and later year (yrB) without restricting user selection
+      const yrA = Math.min(y1, y2);
+      const yrB = Math.max(y1, y2);
 
       const recA = dataset.find(d => d.year === yrA);
       const recB = dataset.find(d => d.year === yrB);
@@ -1689,47 +1694,60 @@
       const inforceA = recA.issued / ONE_MILLION; // million
       const inforceB = recB.issued / ONE_MILLION; // million
 
-      // Expected vs actual collection ratio in later year
+      // Expected vs actual collection ratio in earlier and later years
+      const expectedRevA = (inforceA * costA) / ONE_THOUSAND;
+      const ratioA = revA / expectedRevA;
+
       const expectedRevB = (inforceB * costB) / ONE_THOUSAND;
-      const collectionRatioB = revB / expectedRevB;
+      const ratioB = revB / expectedRevB;
 
       // Modeled later-year revenue if earlier-year real fee had been maintained
-      const modeledRevB = ((inforceB * costA) / ONE_THOUSAND) * collectionRatioB;
+      const modeledRevB = ((inforceB * costA) / ONE_THOUSAND) * ratioB;
 
-      // Signed revenue deltas relative to earlier year (positive = rise, negative = fall)
+      // Signed revenue deltas relative to earlier year
       const changeByUsers = modeledRevB - revA;
       const changeByPrice = revB - modeledRevB;
 
       const pctChangeByUsers = (changeByUsers / revA) * PERCENT_MULTIPLIER;
       const pctChangeByPrice = (changeByPrice / revA) * PERCENT_MULTIPLIER;
 
-      const fmtSignedPct = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(CURRENCY_DECIMALS)}%`;
-      const fmtSignedBn = (v) => `${v >= 0 ? '+' : '-'}£${Math.abs(v).toFixed(CURRENCY_DECIMALS)}bn`;
+      const fmtDirectionPct = (v) => {
+        if (Math.abs(v) < 0.05) return '0.0% (no change)';
+        return `${Math.abs(v).toFixed(COMPACT_DECIMALS)}% ${v > 0 ? 'up' : 'down'}`;
+      };
+
+      const fmtDirectionBn = (v) => {
+        if (Math.abs(v) < 0.005) return '£0.00bn (no change)';
+        return `£${Math.abs(v).toFixed(CURRENCY_DECIMALS)}bn ${v > 0 ? 'up' : 'down'}`;
+      };
 
       // Stage 1: Earlier Year Actual
       document.getElementById('decompEarlierTag').textContent = `${yrA} Actual`;
       document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA)} fee`;
       document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+      document.getElementById('decompEarlierRatio').textContent = `Collection ratio: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 2: Later Year Modeled at Earlier Price
-      document.getElementById('decompModeledTag').textContent = `${yrB} at ${yrA} Price`;
+      document.getElementById('decompModeledTag').textContent = `${yrB} Modeled at ${yrA} Price`;
       document.getElementById('decompModeledRev').textContent = `£${modeledRevB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+      document.getElementById('decompModeledRatio').textContent = `Collection ratio: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Stage 3: Later Year Actual
       document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB)} fee`;
       document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
+      document.getElementById('decompLaterRatio').textContent = `Collection ratio: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
 
       // Bottom Summary Metrics
-      document.getElementById('decompPricePct').textContent = fmtSignedPct(pctChangeByPrice);
-      document.getElementById('decompPriceAbs').textContent = `${fmtSignedBn(changeByPrice)} from fee change`;
+      document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
+      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from fee change`;
 
-      document.getElementById('decompUserPct').textContent = fmtSignedPct(pctChangeByUsers);
-      document.getElementById('decompUserAbs').textContent = `${fmtSignedBn(changeByUsers)} from user change`;
+      document.getElementById('decompUserPct').textContent = fmtDirectionPct(pctChangeByUsers);
+      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from user change`;
 
       if (Math.abs(changeByUsers) < 0.0001) {
         document.getElementById('decompMultiplier').textContent = 'N/A';
@@ -1744,8 +1762,8 @@
       }
     }
 
-    decompStartEl.addEventListener('change', updateDecompTool);
-    decompEndEl.addEventListener('change', updateDecompTool);
+    decompYear1El.addEventListener('change', updateDecompTool);
+    decompYear2El.addEventListener('change', updateDecompTool);
     updateDecompTool();
 
     // Initial Render
