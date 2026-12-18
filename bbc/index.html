@@ -532,6 +532,15 @@
       color: var(--text-muted);
     }
 
+    .decomp-impact-rev {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--oi-black);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
     .decomp-impact-val {
       font-size: 1.25rem;
       font-weight: 800;
@@ -739,8 +748,8 @@
     <article class="chart-card decomp-card" id="compareTool">
       <div class="chart-header">
         <div>
-            <div class="chart-title">Compare Two Years (Fee vs Licences in Force)</div>
-            <div class="chart-subtitle">If we compare the real TV licence revenue for two years, was it the change in licence fee or the change in number of licences that caused the most change in revenue?</div>
+            <div class="chart-title">Compare Two Years</div>
+            <div class="chart-subtitle">We can compare two years by modeling the changes in revenue drivers. What would it look like if we kept the licence fee from the earlier year but with the licences in force from the later year? How does the realisation rate change things? The model then gives us the exact revenue changes caused by these factors.</div>
         </div>
       </div>
 
@@ -758,7 +767,7 @@
       <div class="decomp-stages">
         <!-- Earlier Year Actual -->
         <div class="decomp-stage actual">
-          <div class="decomp-stage-tag" id="decompEarlierTag">2010 Actual</div>
+          <div class="decomp-stage-tag" id="decompEarlierTag">2010 Real</div>
           <div class="decomp-rev" id="decompEarlierRev">—</div>
           <div class="decomp-price" id="decompEarlierPrice">—</div>
           <div class="decomp-users" id="decompEarlierUsers">—</div>
@@ -776,7 +785,7 @@
 
         <!-- Later Year Actual -->
         <div class="decomp-stage actual">
-          <div class="decomp-stage-tag" id="decompLaterTag">2026 Actual</div>
+          <div class="decomp-stage-tag" id="decompLaterTag">2026 Real</div>
           <div class="decomp-rev" id="decompLaterRev">—</div>
           <div class="decomp-price" id="decompLaterPrice">—</div>
           <div class="decomp-users" id="decompLaterUsers">—</div>
@@ -789,16 +798,19 @@
         <div class="decomp-impacts">
           <div class="decomp-impact-item" id="decompUserImpact">
             <div class="decomp-impact-label">Licences in Force Effect on Revenue</div>
+            <div class="decomp-impact-rev" id="decompUserRev">—</div>
             <div class="decomp-impact-val" id="decompUserPct">—</div>
             <div class="decomp-impact-sub" id="decompUserAbs">—</div>
           </div>
           <div class="decomp-impact-item" id="decompRateImpact">
             <div class="decomp-impact-label">Realisation Rate Effect on Revenue</div>
+            <div class="decomp-impact-rev" id="decompRateRev">—</div>
             <div class="decomp-impact-val" id="decompRatePct">—</div>
             <div class="decomp-impact-sub" id="decompRateAbs">—</div>
           </div>
           <div class="decomp-impact-item" id="decompPriceImpact">
             <div class="decomp-impact-label">Fee Change Effect on Revenue</div>
+            <div class="decomp-impact-rev" id="decompPriceRev">—</div>
             <div class="decomp-impact-val" id="decompPricePct">—</div>
             <div class="decomp-impact-sub" id="decompPriceAbs">—</div>
           </div>
@@ -1760,7 +1772,7 @@
       const RATIO_NAME = "Realisation rate";
 
       // Stage 1: Earlier Year Actual
-      document.getElementById('decompEarlierTag').textContent = `${yrA} Actual`;
+      document.getElementById('decompEarlierTag').textContent = `${yrA} Real`;
       document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
@@ -1773,7 +1785,7 @@
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
 document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
       // Stage 3: Later Year Actual
-      document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
+      document.getElementById('decompLaterTag').textContent = `${yrB} Real`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
@@ -1787,14 +1799,17 @@ document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT
       document.querySelector('#decompRateImpact .decomp-impact-label').textContent = `REALISATION RATE ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% to ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
       document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `FEE IMPACT FACTOR`;
 
+      document.getElementById('decompPriceRev').textContent = fmtDirectionBn(changeByPrice);
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
-      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee `;
+      document.getElementById('decompPriceAbs').textContent = '';
 
+      document.getElementById('decompUserRev').textContent = fmtDirectionBn(changeByUsers);
       document.getElementById('decompUserPct').textContent = fmtDirectionPct(pctChangeByUsers);
-      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from change in licences in force `;
+      document.getElementById('decompUserAbs').textContent = '';
 
+      document.getElementById('decompRateRev').textContent = fmtDirectionBn(changeByRate);
       document.getElementById('decompRatePct').textContent = fmtDirectionPct(pctChangeByRate);
-      document.getElementById('decompRateAbs').textContent = `${fmtDirectionBn(changeByRate)} from change in realisation rate `;
+      document.getElementById('decompRateAbs').textContent = '';
 
       if (Math.abs(changeByUsers) < 0.0001) {
         document.getElementById('decompMultiplier').textContent = 'N/A';
