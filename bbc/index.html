@@ -767,7 +767,7 @@
 
         <!-- Later Year Modeled (at Earlier Price) -->
         <div class="decomp-stage modeled">
-          <div class="decomp-stage-tag" id="decompModeledTag">2026 Modeled at 2010 Price</div>
+          <div class="decomp-stage-tag" id="decompModeledTag">2026 Modeled with 2010 Fee</div>
           <div class="decomp-rev" id="decompModeledRev">—</div>
           <div class="decomp-price" id="decompModeledPrice">—</div>
           <div class="decomp-users" id="decompModeledUsers">—</div>
@@ -1764,10 +1764,10 @@
       document.getElementById('decompEarlierRev').textContent = `£${revA.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompEarlierPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompEarlierUsers').textContent = `${inforceA.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-      document.getElementById('decompEarlierRatio').textContent = `${RATIO_NAME}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+      document.getElementById('decompEarlierRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
 
       // Stage 2: Later Year Modeled at Earlier Price (Both Realisation Rates)
-      document.getElementById('decompModeledTag').textContent = `${yrB} Modeled at ${yrA} Price`;
+      document.getElementById('decompModeledTag').textContent = `Model: ${yrA} Fee & ${yrB} Licences`;
       document.getElementById('decompModeledRev').textContent = `£${modeledRev1.toFixed(CURRENCY_DECIMALS)}bn / £${modeledRev2.toFixed(CURRENCY_DECIMALS)}bn`;
       //document.getElementById('decompModeledRev1').textContent = `£${modeledRev1.toFixed(CURRENCY_DECIMALS)}bn`;
       //document.getElementById('decompModeledRatio1').textContent = `At ${yrA} ${RATIO_NAME.toLowerCase()}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
@@ -1775,30 +1775,30 @@
       //document.getElementById('decompModeledRatio2').textContent = `At ${yrB} ${RATIO_NAME.toLowerCase()}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
       document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-document.getElementById('decompModeledRatio').textContent = `${RATIO_NAME}: ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
       // Stage 3: Later Year Actual
       document.getElementById('decompLaterTag').textContent = `${yrB} Actual`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompLaterPrice').textContent = `${fmtGBP(costB, DECOMP_PRICE_DECIMALS)} fee`;
       document.getElementById('decompLaterUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-      document.getElementById('decompLaterRatio').textContent = `${RATIO_NAME}: ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
+      document.getElementById('decompLaterRatio').textContent = `${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
 
       // Bottom Summary Metrics
       // decomp-impacts-heading">Effect on TV Licence Revenue</h3>
       document.querySelector('.decomp-impacts-heading').textContent = `Effect on TV Licence Revenue ${yrA} to ${yrB}`;
-      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `FEE`;
-      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `LICENCES`;
-      document.querySelector('#decompRateImpact .decomp-impact-label').textContent = `REALISATION RATE`;
+      document.querySelector('#decompPriceImpact .decomp-impact-label').textContent = `FEE ${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} to ${fmtGBP(costB, DECOMP_PRICE_DECIMALS)}`;
+      document.querySelector('#decompUserImpact .decomp-impact-label').textContent = `LICENCES ${inforceA.toFixed(CURRENCY_DECIMALS)}m to ${inforceB.toFixed(CURRENCY_DECIMALS)}m`;
+      document.querySelector('#decompRateImpact .decomp-impact-label').textContent = `REALISATION RATE ${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% to ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%`;
       document.querySelector('#decompRelativeImpact .decomp-impact-label').textContent = `FEE IMPACT FACTOR`;
 
       document.getElementById('decompPricePct').textContent = fmtDirectionPct(pctChangeByPrice);
-      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee (${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} to ${fmtGBP(costB, DECOMP_PRICE_DECIMALS)})`;
+      document.getElementById('decompPriceAbs').textContent = `${fmtDirectionBn(changeByPrice)} from change in fee `;
 
       document.getElementById('decompUserPct').textContent = fmtDirectionPct(pctChangeByUsers);
-      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from change in licences in force (${inforceA.toFixed(CURRENCY_DECIMALS)}m to ${inforceB.toFixed(CURRENCY_DECIMALS)}m)`;
+      document.getElementById('decompUserAbs').textContent = `${fmtDirectionBn(changeByUsers)} from change in licences in force `;
 
       document.getElementById('decompRatePct').textContent = fmtDirectionPct(pctChangeByRate);
-      document.getElementById('decompRateAbs').textContent = `${fmtDirectionBn(changeByRate)} from change in realisation rate (${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% to ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}%)`;
+      document.getElementById('decompRateAbs').textContent = `${fmtDirectionBn(changeByRate)} from change in realisation rate `;
 
       if (Math.abs(changeByUsers) < 0.0001) {
         document.getElementById('decompMultiplier').textContent = 'N/A';
