@@ -500,16 +500,10 @@
       border-bottom: 1px solid var(--border-subtle);
     }
 
-     .decomp-impacts {
+   .decomp-impacts {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-    }
-
-    @media (max-width: 960px) {
-      .decomp-impacts {
-        grid-template-columns: repeat(2, 1fr);
-      }
     }
 
     @media (max-width: 600px) {
@@ -818,6 +812,11 @@
             <div class="decomp-impact-label">Relative Impact</div>
             <div class="decomp-impact-val" id="decompMultiplier">—</div>
             <div class="decomp-impact-sub" id="decompMultiplierSub">—</div>
+          </div>
+          <div class="decomp-impact-item" id="decompCausesImpact" style="display: none;">
+            <div class="decomp-impact-label">CHANGE CAUSES</div>
+            <div class="decomp-impact-val" id="decompCausesVal">—</div>
+            <div class="decomp-impact-sub" id="decompCausesSub">Share of total net revenue change (absolute)</div>
           </div>
         </div>
       </div>
@@ -1783,7 +1782,8 @@
       document.getElementById('decompModeledRev').textContent = `£${modeledRev1.toFixed(CURRENCY_DECIMALS)}bn / £${modeledRev2.toFixed(CURRENCY_DECIMALS)}bn`;
       document.getElementById('decompModeledPrice').textContent = `${fmtGBP(costA, DECOMP_PRICE_DECIMALS)} fee (held)`;
       document.getElementById('decompModeledUsers').textContent = `${inforceB.toFixed(CURRENCY_DECIMALS)}m licences in force`;
-document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
+      document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% / ${(ratioB * PERCENT_MULTIPLIER).toFixed(COMPACT_DECIMALS)}% ${RATIO_NAME.toLowerCase()}`;
+
       // Stage 3: Later Year Actual
       document.getElementById('decompLaterTag').textContent = `${yrB} Real`;
       document.getElementById('decompLaterRev').textContent = `£${revB.toFixed(CURRENCY_DECIMALS)}bn`;
@@ -1821,6 +1821,26 @@ document.getElementById('decompModeledRatio').textContent = `${(ratioA * PERCENT
           ratio >= 1
             ? `The fee change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force`
             : `The fee change had ${ratio.toFixed(CURRENCY_DECIMALS)}× the effect of the change in licences in force (smaller)`;
+      }
+
+      const netRevChange = Math.abs(revB - revA);
+      if (netRevChange < 0.0001) {
+        document.getElementById('decompCausesVal').textContent = 'N/A';
+        document.getElementById('decompCausesSub').textContent = 'No net change in revenue';
+      } else {
+        const licencesShare = Math.round((Math.abs(changeByUsers) / netRevChange) * PERCENT_MULTIPLIER);
+        const realisationShare = Math.round((Math.abs(changeByRate) / netRevChange) * PERCENT_MULTIPLIER);
+        const feeShare = Math.round((Math.abs(changeByPrice) / netRevChange) * PERCENT_MULTIPLIER);
+
+        
+        document.getElementById('decompUserAbs').textContent = `${licencesShare}% of change`;
+        document.getElementById('decompRateAbs').textContent = `${realisationShare}% of change`;
+        document.getElementById('decompPriceAbs').textContent = `${feeShare}% of change`;
+
+        document.getElementById('decompCausesVal').textContent =
+          `Licences: ${licencesShare}%, Realisation: ${realisationShare}%, Fee: ${feeShare}%`;
+        document.getElementById('decompCausesSub').textContent =
+          'Share of total net revenue change (absolute)';
       }
     }
 
