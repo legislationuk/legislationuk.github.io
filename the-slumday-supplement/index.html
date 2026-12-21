@@ -210,13 +210,34 @@
       border-bottom-color: var(--accent-crimson);
     }
 
+    .nav-search-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 0.25rem;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-search-link:hover {
+      color: var(--text-ink);
+    }
+
+    .nav-search-link svg {
+      width: 0.95rem;
+      height: 0.95rem;
+      display: block;
+    }
+
     .nav-count {
       font-size: 0.72rem;
       color: var(--text-muted);
       letter-spacing: 0.05em;
     }
 
-    .nav-links .nav-link[data-nav='title'] {
+    .nav-links .nav-link[data-nav='title'],
+    .nav-links .nav-link[data-nav='categories'] {
       display: none;
     }
 
@@ -895,6 +916,12 @@
         <a href="?view=date" class="nav-link" data-nav="date" data-route>By Date</a>
         <a href="?view=title" class="nav-link" data-nav="title" data-route>By Title</a>
         <a href="?view=categories" class="nav-link" data-nav="categories" data-route>Categories</a>
+        <a href="?view=date&search=" class="nav-search-link" data-nav-search aria-label="Search articles" title="Search articles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </a>
       </div>
       <span class="nav-count" id="archiveStats"></span>
     </nav>
@@ -1410,7 +1437,8 @@
             articleSlug: articleParam,
             view: 'latest',
             categories: [],
-            search: ''
+            search: '',
+            focusSearch: false
           };
         }
 
@@ -1427,6 +1455,7 @@
         ));
         const categories = enforceMutualExclusivity(parsedCats);
 
+        const hasSearchParam = params.has('search');
         const search = normalizeWhitespace(params.get('search') || '').slice(0, 160);
 
         return {
@@ -1434,7 +1463,8 @@
           articleSlug: '',
           view,
           categories,
-          search
+          search,
+          focusSearch: hasSearchParam && view === 'date'
         };
       }
 
@@ -1718,7 +1748,7 @@
         container.setAttribute('data-view', initialState.view);
 
         const hasInitialFilters = Boolean(normalizeWhitespace(initialState.search)) || initialState.categories.length > 0;
-        let isPanelExpanded = hasInitialFilters;
+        let isPanelExpanded = hasInitialFilters || Boolean(initialState.focusSearch);
         let lastHadActiveFilters = hasInitialFilters;
 
         const filterPanel = document.createElement('section');
@@ -1773,7 +1803,8 @@
             mode: 'directory',
             view: activeState.view,
             categories: [],
-            search: ''
+            search: '',
+            focusSearch: false
           };
           syncURLToState(nextState);
           controller.applyState(nextState, { syncInput: false });
@@ -1856,7 +1887,7 @@
 
         function syncPanelExpansionState(state) {
           const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
-          if (hasFilters && !lastHadActiveFilters) {
+          if ((hasFilters && !lastHadActiveFilters) || state.focusSearch) {
             isPanelExpanded = true;
           }
           lastHadActiveFilters = hasFilters;
@@ -1922,6 +1953,12 @@
           }
 
           syncPanelExpansionState(state);
+
+          if (state.focusSearch) {
+            window.requestAnimationFrame(() => {
+              searchInput.focus();
+            });
+          }
         }
 
         function renderResultsOnly(state) {
@@ -1956,7 +1993,8 @@
           const nextState = {
             ...activeState,
             mode: 'directory',
-            search: normalized
+            search: normalized,
+            focusSearch: false
           };
           activeState = nextState;
           currentVisibleLimit = PAGE_SIZE;
