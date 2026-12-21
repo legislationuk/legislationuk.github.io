@@ -12,6 +12,7 @@
       --bg-paper: #FAF8F5;
       --bg-card: #F2EFE9;
       --bg-card-hover: #EAE5DC;
+      --bg-filter-open: #ECE7DE;
       --text-ink: #161616;
       --text-muted: #59554E;
       --accent-crimson: #9E1B1B;
@@ -212,8 +213,75 @@
     .filter-panel {
       background-color: var(--bg-card);
       border: 1px solid var(--border-hairline);
-      padding: 1.25rem 1.4rem;
       margin-bottom: 1.5rem;
+      transition: background-color 0.22s ease;
+    }
+
+    .filter-panel.is-expanded {
+      background-color: var(--bg-filter-open);
+    }
+
+    button.filter-toggle,
+    button.filter-toggle.is-clicked,
+    button.filter-toggle:active {
+      transform: none;
+      opacity: 1;
+      transition: background-color 0.22s ease, color 0.15s ease;
+    }
+
+    .filter-toggle {
+      width: 100%;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-ink);
+      background: transparent;
+      border: none;
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .filter-toggle:hover {
+      background-color: var(--bg-card-hover);
+    }
+
+    .filter-toggle-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .filter-toggle-icon {
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--accent-crimson);
+      font-weight: 700;
+    }
+
+    .filter-panel-body {
+      padding: 1.1rem 1.4rem 1.25rem;
+      border-top: 1px solid var(--border-hairline);
+      background-color: transparent;
+      transition: background-color 0.22s ease;
+    }
+
+    .filter-panel.is-expanded .filter-panel-body {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .filter-panel:not(.is-expanded) .filter-panel-body {
+      display: none;
     }
 
     .search-row {
@@ -255,6 +323,14 @@
       color: var(--bg-paper);
     }
 
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
     .category-filter-label {
       font-family: var(--font-ui);
       font-size: 0.7rem;
@@ -263,7 +339,27 @@
       text-transform: uppercase;
       color: var(--text-muted);
       display: block;
-      margin-bottom: 0.55rem;
+    }
+
+    .btn-clear-categories {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .btn-clear-categories:hover {
+      border-color: var(--accent-crimson);
+      color: var(--accent-crimson);
     }
 
     .category-pills {
@@ -671,6 +767,10 @@
       color: var(--text-muted);
     }
 
+    .footer-location {
+      white-space: nowrap;
+    }
+
     .footer-directory-count {
       font-size: 0.72rem;
       letter-spacing: 0.08em;
@@ -748,6 +848,12 @@
         padding: 1.35rem;
       }
     }
+
+    @media (max-width: 480px) {
+      .footer-location {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -775,7 +881,7 @@
   <footer class="site-footer">
     <span><a href="./">The Slumday Supplement</a></span>
     <span class="footer-directory-count" id="directorySubtitle" hidden></span>
-    <span>London • United Kingdom</span>
+    <span class="footer-location">London • England</span>
   </footer>
 
   <!-- =====================================================================
@@ -1498,9 +1604,38 @@
         container.className = 'directory-container';
         container.setAttribute('data-view', initialState.view);
 
+        const hasInitialFilters = Boolean(normalizeWhitespace(initialState.search)) || initialState.categories.length > 0;
+        let isPanelExpanded = hasInitialFilters;
+        let lastHadActiveFilters = hasInitialFilters;
+
         const filterPanel = document.createElement('section');
         filterPanel.className = 'filter-panel';
         filterPanel.setAttribute('aria-label', 'Search and filter articles');
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'filter-toggle';
+
+        const toggleTitle = document.createElement('span');
+        toggleTitle.textContent = 'Search & Filter';
+        toggleBtn.appendChild(toggleTitle);
+
+        const toggleMeta = document.createElement('span');
+        toggleMeta.className = 'filter-toggle-meta';
+
+        const toggleSummary = document.createElement('span');
+        toggleMeta.appendChild(toggleSummary);
+
+        const toggleIcon = document.createElement('span');
+        toggleIcon.className = 'filter-toggle-icon';
+        toggleIcon.setAttribute('aria-hidden', 'true');
+        toggleMeta.appendChild(toggleIcon);
+
+        toggleBtn.appendChild(toggleMeta);
+        filterPanel.appendChild(toggleBtn);
+
+        const panelBody = document.createElement('div');
+        panelBody.className = 'filter-panel-body';
 
         const searchRow = document.createElement('div');
         searchRow.className = 'search-row';
@@ -1523,7 +1658,7 @@
           searchInput.value = '';
           const nextState = {
             mode: 'directory',
-            view: initialState.view,
+            view: activeState.view,
             categories: [],
             search: ''
           };
@@ -1533,15 +1668,40 @@
         });
         searchRow.appendChild(clearBtn);
 
-        filterPanel.appendChild(searchRow);
+        panelBody.appendChild(searchRow);
 
         let catLabel = null;
+        let clearCategoriesBtn = null;
         const pillElements = new Map();
 
         if (categoryRegistry.size > 0) {
+          const catHeader = document.createElement('div');
+          catHeader.className = 'category-header';
+
           catLabel = document.createElement('span');
           catLabel.className = 'category-filter-label';
-          filterPanel.appendChild(catLabel);
+          catHeader.appendChild(catLabel);
+
+          clearCategoriesBtn = document.createElement('button');
+          clearCategoriesBtn.type = 'button';
+          clearCategoriesBtn.className = 'btn-clear-categories';
+          clearCategoriesBtn.setAttribute('aria-label', 'Clear selected categories');
+          clearCategoriesBtn.title = 'Clear selected categories';
+          clearCategoriesBtn.innerHTML = '<span aria-hidden="true">\u00d7</span><span>Clear categories</span>';
+          clearCategoriesBtn.addEventListener('click', () => {
+            currentVisibleLimit = PAGE_SIZE;
+            const nextState = {
+              ...activeState,
+              mode: 'directory',
+              categories: [],
+              search: searchInput.value
+            };
+            syncURLToState(nextState);
+            controller.applyState(nextState, { syncInput: false });
+          });
+          catHeader.appendChild(clearCategoriesBtn);
+
+          panelBody.appendChild(catHeader);
 
           const pillsWrap = document.createElement('div');
           pillsWrap.className = 'category-pills';
@@ -1567,9 +1727,10 @@
             pillElements.set(cat.slug, { cat, pill });
           }
 
-          filterPanel.appendChild(pillsWrap);
+          panelBody.appendChild(pillsWrap);
         }
 
+        filterPanel.appendChild(panelBody);
         container.appendChild(filterPanel);
 
         const resultsHost = document.createElement('div');
@@ -1580,6 +1741,37 @@
 
         let activeState = initialState;
 
+        function syncPanelExpansionState(state) {
+          const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
+          if (hasFilters && !lastHadActiveFilters) {
+            isPanelExpanded = true;
+          }
+          lastHadActiveFilters = hasFilters;
+
+          filterPanel.classList.toggle('is-expanded', isPanelExpanded);
+          toggleBtn.setAttribute('aria-expanded', String(isPanelExpanded));
+          toggleIcon.textContent = isPanelExpanded ? '\u2212' : '+';
+
+          const parts = [];
+          if (state.categories.length > 0) {
+            parts.push(`${state.categories.length} ${state.categories.length === 1 ? 'category' : 'categories'}`);
+          }
+          if (normalizeWhitespace(state.search)) {
+            parts.push(`search: \u201c${normalizeWhitespace(state.search)}\u201d`);
+          }
+          toggleSummary.textContent = parts.length > 0
+            ? parts.join(' \u2022 ')
+            : (isPanelExpanded ? 'Hide options' : 'Show options');
+        }
+
+        toggleBtn.addEventListener('click', () => {
+          isPanelExpanded = !isPanelExpanded;
+          syncPanelExpansionState(activeState);
+          if (isPanelExpanded) {
+            searchInput.focus();
+          }
+        });
+
         function syncFilterControls(state, { syncInput = false } = {}) {
           container.setAttribute('data-view', state.view);
 
@@ -1589,6 +1781,10 @@
 
           const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
           clearBtn.hidden = !hasFilters;
+
+          if (clearCategoriesBtn) {
+            clearCategoriesBtn.hidden = state.categories.length === 0;
+          }
 
           if (catLabel) {
             catLabel.textContent = state.categories.length > 1
@@ -1611,6 +1807,8 @@
               search: state.search
             });
           }
+
+          syncPanelExpansionState(state);
         }
 
         function renderResultsOnly(state) {
