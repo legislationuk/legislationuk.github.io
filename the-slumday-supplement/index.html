@@ -1508,6 +1508,16 @@
         }
       }
 
+      function buildByDateCategoryHref(catSlug, currentCategories = []) {
+        const nextCats = enforceMutualExclusivity([...currentCategories, catSlug], catSlug);
+        return buildNormalizedQueryString({
+          mode: 'directory',
+          view: 'date',
+          categories: nextCats,
+          search: ''
+        });
+      }
+
       /* =====================================================================
          4. FILTERING ENGINE (MULTI-CATEGORY AND-MATCH + FULL-TEXT SEARCH)
          ===================================================================== */
@@ -1687,7 +1697,7 @@
           for (const cat of article.categories) {
             const tagLink = document.createElement('a');
             tagLink.className = 'mini-tag';
-            tagLink.href = `?category=${encodeURIComponent(cat.slug)}`;
+            tagLink.href = buildByDateCategoryHref(cat.slug);
             tagLink.setAttribute('data-route', '');
             tagLink.textContent = cat.label;
             catFooter.appendChild(tagLink);
@@ -1990,16 +2000,6 @@
         return controller;
       }
 
-      function buildLatestCategoryHref(catSlug, currentCategories) {
-        const nextCats = enforceMutualExclusivity([...currentCategories, catSlug], catSlug);
-        return buildNormalizedQueryString({
-          mode: 'directory',
-          view: 'categories',
-          categories: nextCats,
-          search: ''
-        });
-      }
-
       function renderEditorialList(container, matching, state) {
         const list = document.createElement('div');
         list.className = 'article-list';
@@ -2045,9 +2045,7 @@
             for (const cat of article.categories) {
               const tag = document.createElement('a');
               tag.className = 'mini-tag';
-              tag.href = state.view === 'latest'
-                ? buildLatestCategoryHref(cat.slug, state.categories)
-                : `?category=${encodeURIComponent(cat.slug)}`;
+              tag.href = buildByDateCategoryHref(cat.slug, state.categories);
               tag.setAttribute('data-route', '');
               tag.textContent = cat.label;
               tagsWrap.appendChild(tag);
