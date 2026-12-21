@@ -981,6 +981,19 @@
         return String(text ?? '').replace(/\s+/g, ' ').trim();
       }
 
+      function getTitleIndexMeta(title) {
+        const cleaned = normalizeWhitespace(title);
+        const startsWithThe = /^the\s+/i.test(cleaned);
+        const stripped = cleaned.replace(/^(?:a|an|the)\s+/i, '').trim() || cleaned;
+        const firstChar = stripped.charAt(0).toUpperCase();
+        const letter = /[A-Z]/.test(firstChar) ? firstChar : '#';
+        return {
+          startsWithThe,
+          stripped,
+          letter
+        };
+      }
+
       function calculateReadTime(plainText, wordsPerMinute = 225) {
         const cleaned = normalizeWhitespace(plainText);
         if (!cleaned) return '1 min read';
@@ -1744,24 +1757,45 @@
       }
 
       function renderTitleIndex(container, matching) {
-        const sorted = [...matching].sort((a, b) => a.title.localeCompare(b.title));
-        const slice = sorted.slice(0, currentVisibleLimit);
+        const decorated = matching.map(article => ({
+          article,
+          meta: getTitleIndexMeta(article.title)
+        }));
 
-        let currentLetter = '';
-        for (const article of slice) {
-          const firstChar = (article.title || '#').charAt(0).toUpperCase();
-          const letter = /[A-Z]/.test(firstChar) ? firstChar : '#';
-          if (letter !== currentLetter) {
-            currentLetter = letter;
-            const heading = document.createElement('h2');
-            heading.className = 'index-group-heading';
-            heading.textContent = currentLetter;
-            container.appendChild(heading);
+        decorated.sort((a, b) =>
+          a.meta.stripped.localeCompare(b.meta.stripped) ||
+          a.article.title.localeCompare(b.article.title)
+        );
+
+        const entries = [];
+        for (const item of decorated) {
+          entries.push({
+            group: item.meta.letter,
+            article: item.article
+          });
+          if (item.meta.startsWithThe) {
+            entries.push({
+              group: 'The',
+              article: item.article
+            });
           }
-          container.appendChild(createIndexRow(article));
         }
 
-        appendLoadMoreIfNeeded(container, sorted.length);
+        const slice = entries.slice(0, currentVisibleLimit);
+        let currentGroup = '';
+
+        for (const entry of slice) {
+          if (entry.group !== currentGroup) {
+            currentGroup = entry.group;
+            const heading = document.createElement('h2');
+            heading.className = 'index-group-heading';
+            heading.textContent = currentGroup;
+            container.appendChild(heading);
+          }
+          container.appendChild(createIndexRow(entry.article));
+        }
+
+        appendLoadMoreIfNeeded(container, entries.length);
       }
 
       function renderDateIndex(container, matching) {
