@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Slumday Supplement</title>
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #F2EFE9;
+      --bg-card-hover: #EAE5DC;
+      --text-ink: #161616;
+      --text-muted: #59554E;
+      --accent-crimson: #9E1B1B;
+      --accent-crimson-dark: #781212;
+      --border-hairline: #DCD6CC;
+      --font-display: 'Playfair Display', Didot, 'Bodoni MT', 'Times New Roman', Georgia, serif;
+      --font-body: 'Newsreader', 'Charter', 'Bitstream Charter', Georgia, serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-body);
+      line-height: 1.72;
+      font-size: 1.1875rem;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    a, button {
+      transition: transform 0.08s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    a.is-clicked,
+    button.is-clicked,
+    a:active,
+    button:active {
+      transform: scale(0.975);
+      opacity: 0.72;
+    }
+
+    a.external-link {
+      color: var(--accent-crimson);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      padding: 0 0.15em;
+      border-radius: 2px;
+    }
+
+    a.external-link:hover {
+      background-color: rgba(158, 27, 27, 0.08);
+      text-decoration-style: solid;
+    }
+
+    a.external-link::after {
+      content: " \2197";
+      font-family: var(--font-ui);
+      font-size: 0.78em;
+      font-weight: 600;
+      display: inline-block;
+      margin-left: 0.1em;
+    }
+
+    .article-container a:not(.external-link) {
+      color: var(--text-ink);
+      text-decoration: underline;
+      text-decoration-color: var(--accent-crimson);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+    }
+
+    .article-container a:not(.external-link):hover {
+      color: var(--accent-crimson);
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--accent-crimson);
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    .masthead-wrapper {
+      border-bottom: 1px solid var(--text-ink);
+      background-color: var(--bg-paper);
+    }
+
+    .masthead {
+      padding: 1.15rem 1.5rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .masthead-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-ink);
+      text-decoration: none;
+    }
+
+    .masthead-brand:hover {
+      color: var(--accent-crimson);
+    }
+
+    .masthead-meta {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .site-nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.55rem 1.5rem 0.75rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-ui);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .nav-link {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-muted);
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-link:hover {
+      color: var(--text-ink);
+    }
+
+    .nav-link.active {
+      color: var(--accent-crimson);
+      border-bottom-color: var(--accent-crimson);
+    }
+
+    .nav-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .directory-container {
+      max-width: 1020px;
+      margin: 2.5rem auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .directory-header {
+      border-bottom: 2px solid var(--text-ink);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .directory-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.8vw, 2.65rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text-ink);
+    }
+
+    .directory-subtitle {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .filter-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 2rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .search-input {
+      flex: 1;
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-ink);
+    }
+
+    .btn-clear {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.55rem 0.95rem;
+      border: 1px solid var(--text-ink);
+      background: transparent;
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      background: var(--text-ink);
+      color: var(--bg-paper);
+    }
+
+    .category-filter-label {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.55rem;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .category-pill {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      padding: 0.32rem 0.7rem;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .category-pill:hover {
+      border-color: var(--text-ink);
+    }
+
+    .category-pill.selected {
+      background-color: var(--accent-crimson);
+      border-color: var(--accent-crimson);
+      color: #FFFFFF;
+    }
+
+    .category-pill .pill-count {
+      font-size: 0.68rem;
+      opacity: 0.8;
+    }
+
+    .article-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .article-card {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+
+    .article-card-date {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .article-card-rubric {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .article-card-title {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.22;
+      margin-bottom: 0.45rem;
+    }
+
+    .article-card-title a {
+      color: var(--text-ink);
+      text-decoration: none;
+    }
+
+    .article-card-title a:hover {
+      color: var(--accent-crimson);
+    }
+
+    .article-card-excerpt {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .article-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .mini-tag {
+      font-family: var(--font-ui);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: var(--bg-card);
+      padding: 0.18rem 0.5rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .mini-tag:hover {
+      border-color: var(--text-ink);
+      color: var(--text-ink);
+    }
+
+    .index-group-heading {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-crimson);
+      border-bottom: 1px solid var(--text-ink);
+      padding-bottom: 0.3rem;
+      margin: 2rem 0 0.75rem;
+    }
+
+    .index-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .index-row-title {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--text-ink);
+      text-decoration: none;
+    }
+
+    .index-row-title:hover {
+      color: var(--accent-crimson);
+    }
+
+    .index-row-meta {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .btn-load-more {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.75rem;
+      border: 1px solid var(--text-ink);
+      background-color: var(--bg-card);
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+
+    .btn-load-more:hover {
+      background-color: var(--text-ink);
+      color: var(--bg-paper);
+    }
+
+    .empty-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border: 1px dashed var(--border-hairline);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 0.92rem;
+    }
+
+    .article-back-bar {
+      max-width: 820px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+    }
+
+    .back-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .back-link:hover {
+      color: var(--accent-crimson);
+    }
+
+    .article-header {
+      max-width: 820px;
+      margin: 2.25rem auto 2.5rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+
+    .rubric {
+      display: inline-block;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      margin-bottom: 1.1rem;
+    }
+
+    .headline {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.35rem;
+      color: var(--text-ink);
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.2vw, 1.38rem);
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto 2rem;
+    }
+
+    .byline-block {
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.85rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.85rem;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .byline-divider {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--accent-crimson);
+    }
+
+    .article-container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 4rem;
+    }
+
+    .article-container p {
+      margin-bottom: 1.65rem;
+    }
+
+    .lead-paragraph::first-letter {
+      font-family: var(--font-display);
+      float: left;
+      font-size: 4.35rem;
+      line-height: 0.82;
+      padding-top: 0.18rem;
+      padding-right: 0.65rem;
+      padding-bottom: 0.1rem;
+      color: var(--accent-crimson);
+      font-weight: 700;
+    }
+
+    .pull-quote {
+      margin: 2.75rem -2rem;
+      padding: 1.75rem 0;
+      border-top: 2px solid var(--text-ink);
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.4rem, 2.8vw, 1.75rem);
+      line-height: 1.35;
+      color: var(--text-ink);
+    }
+
+    .data-callout {
+      background-color: var(--bg-card);
+      border-left: 3px solid var(--accent-crimson);
+      padding: 1.65rem 1.85rem;
+      margin: 2.65rem 0;
+    }
+
+    .data-callout-label {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .data-stat {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 0.75rem;
+    }
+
+    .data-number {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-ink);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .data-caption {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .section-break {
+      text-align: center;
+      margin: 2.5rem 0;
+      color: var(--accent-crimson);
+      font-size: 1.1rem;
+      letter-spacing: 0.6em;
+      user-select: none;
+    }
+
+    .end-mark {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background-color: var(--accent-crimson);
+      margin-left: 0.45rem;
+      vertical-align: middle;
+    }
+
+    .article-categories-footer {
+      max-width: 660px;
+      margin: 0 auto 2.5rem;
+      padding: 1.25rem 1.5rem 0;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 2.5rem;
+      border-top: 1px solid var(--text-ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 1.1rem;
+        line-height: 1.68;
+      }
+
+      .masthead {
+        padding: 0.95rem 1.25rem;
+      }
+
+      .masthead-meta {
+        display: none;
+      }
+
+      .site-nav {
+        padding: 0.55rem 1.25rem;
+      }
+
+      .article-card {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+
+      .article-header {
+        margin: 1.75rem auto 1.75rem;
+        padding: 0 1.25rem;
+        text-align: left;
+      }
+
+      .standfirst {
+        margin: 0 0 1.5rem;
+      }
+
+      .byline-block {
+        justify-content: flex-start;
+      }
+
+      .article-container {
+        padding: 0.5rem 1.25rem 3rem;
+      }
+
+      .pull-quote {
+        margin: 2.25rem 0;
+        padding: 1.35rem 0;
+      }
+
+      .data-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .data-callout {
+        padding: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="masthead-wrapper">
+    <header class="masthead">
+      <a href="?" class="masthead-brand" data-route>The Slumday Supplement</a>
+      <span class="masthead-meta">Media, Politics & Public Policy</span>
+    </header>
+    <nav class="site-nav" aria-label="Magazine sections">
+      <div class="nav-links">
+        <a href="?" class="nav-link" data-nav="latest" data-route>Latest</a>
+        <a href="?view=date" class="nav-link" data-nav="date" data-route>By Date</a>
+        <a href="?view=title" class="nav-link" data-nav="title" data-route>By Title</a>
+        <a href="?view=categories" class="nav-link" data-nav="categories" data-route>Categories</a>
+      </div>
+      <span class="nav-count" id="archiveStats"></span>
+    </nav>
+  </div>
+
+  <main id="appViewport"></main>
+
+  <footer class="site-footer">
+    <span>The Slumday Supplement</span>
+    <span>London • United Kingdom</span>
+  </footer>
+
+  <!-- =====================================================================
+       ARTICLE ARCHIVE STORE (SINGLE-PASTE WORKFLOW)
+       To add a new article, paste one <article> block inside this container.
+       Attributes:
+         data-slug       : Unique URL identifier (auto-normalized if omitted)
+         data-title      : Headline
+         data-date       : YYYY-MM-DD
+         data-categories : Comma-separated list (zero or more)
+         data-rubric     : Optional editorial kicker (segments also extracted as categories)
+         data-read-time  : Optional reading time string
+       ===================================================================== -->
+  <div id="article-archive" hidden>
+
+    <article
+      data-slug="the-price-of-a-political-decision"
+      data-title="The Price of a Political Decision"
+      data-date="2026-12-20"
+      data-categories="Media, Public Policy, Broadcasting"
+      data-rubric="The Long View • Broadcasting"
+      data-read-time="4 min read">
+
+      <p class="standfirst">
+        The TV licence fee is not a market price. It is a political tool—one that can unite the country, or one that can divide us.
+      </p>
+
+      <div class="article-body-content">
+        <p class="lead-paragraph">
+          Every few years a small group of people in Whitehall and Westminster sit down and decide, almost arbitrarily, how much a television licence should cost. That single political choice has moved more money for the BBC than any shift in viewing habits, any rise in household numbers, or any wave of non-payment. The cost of a licence is not a market price. It is a political tool. One that can unite the country, or one that can divide us.
+        </p>
+
+        <p>
+          In 1995 the BBC was already good enough. It made programs people watched, informed the public, and held a place in national life that no commercial broadcaster could match. A media organisation that has reached that position does not need its budget to expand automatically in lockstep with the population. Yet for years the conversation around the BBC has treated rising household numbers as an entitlement to more money, and falling licence fee revenue as evidence of crisis.
+        </p>
+
+        <p>
+          The number of UK households has grown, driven by immigration and the steady rise of people living alone. Because the licence is charged per household, that growth could have delivered a quiet windfall to the BBC. It did not. Three quieter forces cancelled it out. Greater media choice meant many households simply used the BBC less and canceled their licences. Falling trust in the BBC turned non-payment into a form of protest for some. And newer immigrants often carried no inherited attachment to the institution, never signing up. The demographic gain and the behavioral losses roughly balanced. The base of paying households stopped expanding in any meaningful way and even fell slightly.
+        </p>
+
+        <blockquote class="pull-quote">
+          “Most of the gap—more than a billion pounds—is simply caused by the lower price.”
+        </blockquote>
+
+        <p>
+          But what actually moved the revenue needle was the price of a TV licence itself. Between 2000 and 2010, successive Labour governments pushed the real cost of a colour licence up to roughly £235 in today’s money. Licence fee income climbed to about £5.6 billion. After 2010, Conservative and coalition governments froze the fee for long stretches. The real price fell. Today it stands at £180.
+        </p>
+
+        <aside class="data-callout" aria-label="Licence Fee Real Terms Comparison">
+          <span class="data-callout-label">By the Numbers • The Licence Fee in Real Terms</span>
+          <div class="data-grid">
+            <div class="data-stat">
+              <span class="data-number">£186</span>
+              <span class="data-caption">Sixty-year historical average</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">£235</span>
+              <span class="data-caption">Cost of a licence in 2010</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">£180</span>
+              <span class="data-caption">Cost of a licence today</span>
+            </div>
+          </div>
+        </aside>
+
+        <p>
+          Had the 2010 real price been maintained, revenue would still be in the region of £5.08 billion. Actual collections sit nearer £3.88 billion. Most of the gap—more than £1.2 billion pounds—is simply caused by the lower price. The rest—just £0.5bn—is the only part that is attributable to fewer licenses sold.
+        </p>
+
+        <aside class="data-callout" aria-label="The effect of user numbers and price on revenue">
+          <span class="data-callout-label">By the Numbers • 2010-2026 How the Price Change Caused the Drop</span>
+          <div class="data-grid">
+            <div class="data-stat">
+              <span class="data-number">22%</span>
+              <span class="data-caption">PRICE: Revenue fell by almost a quarter just due to the price change</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">9%</span>
+              <span class="data-caption">USERS: Revenue fell less than 10 percent due to lower licences in force</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">2.4 X</span>
+              <span class="data-caption">EFFECT: The price change is over twice as powerful as user numbers in explaining the drop</span>
+            </div>
+          </div>
+        </aside>
+
+        <p>
+          The current fee is far below the peak, but it’s not an historical low. Averaged across nearly sixty years, the real cost of a colour licence is around £186; close to the cost of a licence today. The high-water mark of the Blair–Brown years was the outlier. The BBC’s total income remains substantially higher in real terms than it was in the mid-1990s. An organisation does not become fragile merely because it no longer enjoys the most expensive licence fee in its modern history.
+        </p>
+
+        <aside class="data-callout" aria-label="The effect of user numbers and price on revenue">
+          <span class="data-callout-label">By the Numbers • 2010-2026 Licence Revenue</span>
+          <div class="data-grid">
+            <div class="data-stat">
+              <span class="data-number">£5.6 bn</span>
+              <span class="data-caption">2010: Licence revenue at £235 per licence with user numbers from 2010</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">£5.08 bn</span>
+              <span class="data-caption">2026 (Modeled): Licence revenue at £235 per licence with user numbers from 2026</span>
+            </div>
+            <div class="data-stat">
+              <span class="data-number">£3.88 bn</span>
+              <span class="data-caption">2026: Licence revenue at £180 per licence with user numbers from 2026</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="section-break" aria-hidden="true">•••</div>
+
+        <p>
+          In 2026, just before Christmas, the Labour government—in a divisive move and in bold defiance of the facts—declared the BBC to be in financial crisis. Freeloaders were to take the blame. But the numbers don’t show large numbers of freeloaders. Prosecutions and convictions are both down at historic lows for licence evaders. The BBC’s own numbers simply show that people use the BBC less. There are many conscientious objectors and frugal households who adjust their lives so that they do not need a licence, but the evidence of cheating is absent.
+        </p>
+
+        <p>
+          Why the government chose to create a crisis out of quite a manageable situation and in such a divisive way is a question that, for now, will remain unanswered. The real puzzle is not that the licence fee income went up and then came down because of a price change. It is that we keep talking about the consequences of that decision as if the price itself were fixed by the laws of physics, or by the moral character of the audience, rather than by a handful of politicians choosing a number.<span class="end-mark" aria-hidden="true"></span>
+        </p>
+
+        <blockquote class="pull-quote">
+          Use our <a href="../#compareTool">comparison tool</a> to compare two years of BBC and TV licence data to see for yourself whether it was the change in price or the change in number of licences that caused the most change in revenue.
+        </blockquote>
+      </div>
+    </article>
+
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. SECURITY & NORMALIZATION UTILITIES (XSS PREVENTION & URL SLUGS)
+         ===================================================================== */
+      function slugify(text) {
+        return String(text ?? '')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
+
+      function normalizeWhitespace(text) {
+        return String(text ?? '').replace(/\s+/g, ' ').trim();
+      }
+
+      function extractRubricCategories(rubricText) {
+        const cleaned = normalizeWhitespace(rubricText);
+        if (!cleaned) return [];
+        return cleaned
+          .split(/\s*(?:\u2022|\||\/|\u2014|\u2013)\s*/)
+          .map(part => normalizeWhitespace(part))
+          .filter(Boolean);
+      }
+
+      function formatDisplayDate(isoDate) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+        if (!match) return isoDate || 'Undated';
+        const dateObj = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        return dateObj.toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC'
+        });
+      }
+
+      function sanitizeArticleFragment(sourceElement) {
+        const clone = sourceElement.cloneNode(true);
+        const blockedTags = new Set([
+          'SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'FORM',
+          'INPUT', 'TEXTAREA', 'META', 'LINK', 'STYLE', 'BASE'
+        ]);
+
+        const walk = (node) => {
+          const children = Array.from(node.childNodes);
+          for (const child of children) {
+            if (child.nodeType === Node.ELEMENT_NODE) {
+              if (blockedTags.has(child.tagName)) {
+                child.remove();
+                continue;
+              }
+              for (const attr of Array.from(child.attributes)) {
+                const name = attr.name.toLowerCase();
+                const val = attr.value.trim();
+                if (name.startsWith('on')) {
+                  child.removeAttribute(attr.name);
+                } else if ((name === 'href' || name === 'src' || name === 'action') && /^(javascript|data|vbscript):/i.test(val)) {
+                  child.removeAttribute(attr.name);
+                }
+              }
+              if (child.tagName === 'A') {
+                decorateAnchorElement(child);
+              }
+              walk(child);
+            }
+          }
+        };
+
+        walk(clone);
+        return clone;
+      }
+
+      function isExternalHref(href) {
+        if (!href) return false;
+        const trimmed = href.trim();
+        if (
+          trimmed.startsWith('?') ||
+          trimmed.startsWith('#') ||
+          trimmed.startsWith('/') ||
+          trimmed.startsWith('./') ||
+          trimmed.startsWith('../')
+        ) {
+          return false;
+        }
+        try {
+          const parsed = new URL(trimmed, window.location.href);
+          return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== window.location.origin;
+        } catch {
+          return false;
+        }
+      }
+
+      function decorateAnchorElement(anchor) {
+        const href = anchor.getAttribute('href');
+        if (isExternalHref(href)) {
+          anchor.classList.add('external-link');
+          anchor.setAttribute('target', '_blank');
+          anchor.setAttribute('rel', 'noopener noreferrer');
+        }
+      }
+
+      /* =====================================================================
+         2. SELF-INDEXING ENGINE (SCANS DOM STORE ONCE AT STARTUP)
+         ===================================================================== */
+      const PAGE_SIZE = 30;
+      const articles = [];
+      const articlesBySlug = new Map();
+      const categoryRegistry = new Map();
+
+      function buildArchiveIndex() {
+        const archiveRoot = document.getElementById('article-archive');
+        if (!archiveRoot) return;
+
+        const rawArticles = archiveRoot.querySelectorAll('article');
+        const usedSlugs = new Set();
+
+        rawArticles.forEach((el, idx) => {
+          const title = normalizeWhitespace(el.getAttribute('data-title')) || `Untitled Article ${idx + 1}`;
+          let slug = slugify(el.getAttribute('data-slug') || title) || `article-${idx + 1}`;
+          if (usedSlugs.has(slug)) {
+            slug = `${slug}-${idx + 1}`;
+          }
+          usedSlugs.add(slug);
+
+          const dateRaw = normalizeWhitespace(el.getAttribute('data-date')) || '1970-01-01';
+          const dateTimestamp = Date.parse(dateRaw) || 0;
+          const rubric = normalizeWhitespace(el.getAttribute('data-rubric'));
+          const readTime = normalizeWhitespace(el.getAttribute('data-read-time'));
+
+          const rawCats = (el.getAttribute('data-categories') || '')
+            .split(',')
+            .map(c => normalizeWhitespace(c))
+            .filter(Boolean);
+
+          const combinedCats = [...extractRubricCategories(rubric), ...rawCats];
+
+          const categories = [];
+          const seenCatSlugs = new Set();
+
+          for (const label of combinedCats) {
+            const catSlug = slugify(label);
+            if (!catSlug || seenCatSlugs.has(catSlug)) continue;
+            seenCatSlugs.add(catSlug);
+            categories.push({ slug: catSlug, label });
+
+            if (!categoryRegistry.has(catSlug)) {
+              categoryRegistry.set(catSlug, { slug: catSlug, label, count: 0 });
+            }
+            categoryRegistry.get(catSlug).count += 1;
+          }
+
+          const standfirstEl = el.querySelector('.standfirst');
+          const bodyEl = el.querySelector('.article-body-content') || el;
+
+          const standfirstText = standfirstEl ? normalizeWhitespace(standfirstEl.textContent) : '';
+          const bodyPlainText = normalizeWhitespace(bodyEl.textContent);
+          const excerpt = standfirstText || bodyPlainText.slice(0, 210) + (bodyPlainText.length > 210 ? '\u2026' : '');
+
+          const searchIndex = [
+            title,
+            rubric,
+            standfirstText,
+            bodyPlainText,
+            categories.map(c => c.label).join(' ')
+          ].join(' ').toLowerCase();
+
+          const record = {
+            slug,
+            title,
+            date: dateRaw,
+            dateDisplay: formatDisplayDate(dateRaw),
+            dateTimestamp,
+            rubric,
+            readTime,
+            categories,
+            categorySlugs: seenCatSlugs,
+            standfirstText,
+            excerpt,
+            searchIndex,
+            sourceNode: bodyEl
+          };
+
+          articles.push(record);
+          articlesBySlug.set(slug, record);
+        });
+
+        articles.sort((a, b) => b.dateTimestamp - a.dateTimestamp || a.title.localeCompare(b.title));
+
+        const statsEl = document.getElementById('archiveStats');
+        if (statsEl) {
+          statsEl.textContent = `${articles.length} ${articles.length === 1 ? 'Article' : 'Articles'}`;
+        }
+      }
+
+      /* =====================================================================
+         3. NORMALIZED QUERY URL ROUTER (FULL ENGLISH PARAMETER NAMES)
+         ===================================================================== */
+      function parseRouteFromURL() {
+        const params = new URLSearchParams(window.location.search);
+
+        const articleParam = slugify(params.get('article') || '');
+        if (articleParam) {
+          return {
+            mode: 'article',
+            articleSlug: articleParam,
+            view: 'latest',
+            categories: [],
+            search: ''
+          };
+        }
+
+        const allowedViews = new Set(['latest', 'date', 'title', 'categories']);
+        const rawView = slugify(params.get('view') || '');
+        const view = allowedViews.has(rawView) ? rawView : 'latest';
+
+        const rawCategoryParam = params.get('category') || '';
+        const categories = Array.from(new Set(
+          rawCategoryParam
+            .split(',')
+            .map(c => slugify(c))
+            .filter(c => c && categoryRegistry.has(c))
+        )).sort();
+
+        const search = normalizeWhitespace(params.get('search') || '').slice(0, 160);
+
+        return {
+          mode: 'directory',
+          articleSlug: '',
+          view,
+          categories,
+          search
+        };
+      }
+
+      function buildNormalizedQueryString(state) {
+        const params = new URLSearchParams();
+
+        if (state.mode === 'article' && state.articleSlug) {
+          params.set('article', slugify(state.articleSlug));
+          return `?${params.toString()}`;
+        }
+
+        if (state.view && state.view !== 'latest') {
+          params.set('view', state.view);
+        }
+
+        if (state.categories && state.categories.length > 0) {
+          const normalizedCats = Array.from(new Set(state.categories.map(slugify).filter(Boolean))).sort();
+          if (normalizedCats.length > 0) {
+            params.set('category', normalizedCats.join(','));
+          }
+        }
+
+        if (state.search && state.search.trim()) {
+          params.set('search', normalizeWhitespace(state.search));
+        }
+
+        const qs = params.toString();
+        return qs ? `?${qs}` : window.location.pathname;
+      }
+
+      let currentVisibleLimit = PAGE_SIZE;
+      let activeDirectoryController = null;
+      let urlSyncTimer = null;
+
+      function syncURLToState(nextState, { replace = false } = {}) {
+        const targetURL = buildNormalizedQueryString(nextState);
+        const currentRelative = window.location.search || window.location.pathname;
+        if (replace) {
+          if (targetURL !== currentRelative) {
+            window.history.replaceState(null, '', targetURL);
+          }
+        } else if (window.location.search !== (targetURL.startsWith('?') ? targetURL : '')) {
+          window.history.pushState(null, '', targetURL);
+        }
+      }
+
+      function navigateToState(nextState, { replace = false, resetPagination = true } = {}) {
+        if (urlSyncTimer) {
+          clearTimeout(urlSyncTimer);
+          urlSyncTimer = null;
+        }
+        if (resetPagination) {
+          currentVisibleLimit = PAGE_SIZE;
+        }
+        syncURLToState(nextState, { replace });
+        renderApp();
+        if (nextState.mode === 'article') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      /* =====================================================================
+         4. FILTERING ENGINE (MULTI-CATEGORY AND-MATCH + FULL-TEXT SEARCH)
+         ===================================================================== */
+      function getMatchingArticles(state) {
+        const tokens = state.search
+          ? state.search.toLowerCase().split(/\s+/).filter(Boolean)
+          : [];
+
+        return articles.filter(article => {
+          if (state.categories.length > 0) {
+            const hasAllCats = state.categories.every(catSlug => article.categorySlugs.has(catSlug));
+            if (!hasAllCats) return false;
+          }
+
+          if (tokens.length > 0) {
+            const matchesSearch = tokens.every(token => article.searchIndex.includes(token));
+            if (!matchesSearch) return false;
+          }
+
+          return true;
+        });
+      }
+
+      /* =====================================================================
+         5. RENDERERS (SAFE DOM CONSTRUCTION & TARGETED RESULTS UPDATES)
+         ===================================================================== */
+      const VIEW_TITLES = {
+        latest: 'Latest Dispatches',
+        date: 'Archive by Date',
+        title: 'Index by Title (A\u2013Z)',
+        categories: 'Browse by Category'
+      };
+
+      function updateActiveNav(state) {
+        document.querySelectorAll('.nav-link[data-nav]').forEach(link => {
+          const navKey = link.getAttribute('data-nav');
+          const isMatch = state.mode === 'directory' && state.view === navKey;
+          link.classList.toggle('active', isMatch);
+        });
+      }
+
+      function renderApp() {
+        const state = parseRouteFromURL();
+
+        const canonicalURL = buildNormalizedQueryString(state);
+        const currentRelative = window.location.search || window.location.pathname;
+        if (canonicalURL !== currentRelative) {
+          window.history.replaceState(null, '', canonicalURL);
+        }
+
+        updateActiveNav(state);
+
+        if (state.mode === 'article') {
+          activeDirectoryController = null;
+          const viewport = document.getElementById('appViewport');
+          viewport.innerHTML = '';
+          renderSingleArticle(viewport, state.articleSlug);
+          return;
+        }
+
+        if (
+          activeDirectoryController &&
+          activeDirectoryController.isConnected() &&
+          activeDirectoryController.view === state.view
+        ) {
+          activeDirectoryController.applyState(state, { syncInput: true });
+          return;
+        }
+
+        const viewport = document.getElementById('appViewport');
+        viewport.innerHTML = '';
+        activeDirectoryController = mountDirectoryView(viewport, state);
+      }
+
+      function renderSingleArticle(viewport, slug) {
+        const article = articlesBySlug.get(slug);
+
+        if (!article) {
+          document.title = 'Article Not Found \u2014 The Slumday Supplement';
+          const box = document.createElement('div');
+          box.className = 'directory-container';
+
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+
+          const msg = document.createElement('p');
+          msg.style.marginBottom = '1rem';
+          msg.textContent = 'That article could not be found in the archive.';
+          empty.appendChild(msg);
+
+          const homeLink = document.createElement('a');
+          homeLink.href = '?';
+          homeLink.className = 'back-link';
+          homeLink.setAttribute('data-route', '');
+          homeLink.textContent = 'Return to All Articles';
+          empty.appendChild(homeLink);
+
+          box.appendChild(empty);
+          viewport.appendChild(box);
+          return;
+        }
+
+        document.title = `${article.title} \u2014 The Slumday Supplement`;
+
+        const backBar = document.createElement('div');
+        backBar.className = 'article-back-bar';
+        const backLink = document.createElement('a');
+        backLink.href = '?';
+        backLink.className = 'back-link';
+        backLink.setAttribute('data-route', '');
+        backLink.textContent = '\u2190 All Articles';
+        backBar.appendChild(backLink);
+        viewport.appendChild(backBar);
+
+        const articleEl = document.createElement('article');
+
+        const header = document.createElement('header');
+        header.className = 'article-header';
+
+        const rubricText = article.rubric || article.categories.map(c => c.label).join(' \u2022 ');
+        if (rubricText) {
+          const rubricSpan = document.createElement('span');
+          rubricSpan.className = 'rubric';
+          rubricSpan.textContent = rubricText;
+          header.appendChild(rubricSpan);
+        }
+
+        const h1 = document.createElement('h1');
+        h1.className = 'headline';
+        h1.textContent = article.title;
+        header.appendChild(h1);
+
+        if (article.standfirstText) {
+          const standfirst = document.createElement('p');
+          standfirst.className = 'standfirst';
+          standfirst.textContent = article.standfirstText;
+          header.appendChild(standfirst);
+        }
+
+        const byline = document.createElement('div');
+        byline.className = 'byline-block';
+
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = article.dateDisplay;
+        byline.appendChild(dateSpan);
+
+        if (article.readTime) {
+          const dot = document.createElement('span');
+          dot.className = 'byline-divider';
+          byline.appendChild(dot);
+
+          const readSpan = document.createElement('span');
+          readSpan.textContent = article.readTime;
+          byline.appendChild(readSpan);
+        }
+
+        header.appendChild(byline);
+        articleEl.appendChild(header);
+
+        const bodyContainer = document.createElement('div');
+        bodyContainer.className = 'article-container';
+        const sanitizedBody = sanitizeArticleFragment(article.sourceNode);
+        while (sanitizedBody.firstChild) {
+          bodyContainer.appendChild(sanitizedBody.firstChild);
+        }
+        articleEl.appendChild(bodyContainer);
+
+        if (article.categories.length > 0) {
+          const catFooter = document.createElement('div');
+          catFooter.className = 'article-categories-footer';
+
+          const label = document.createElement('span');
+          label.textContent = 'Filed under:';
+          catFooter.appendChild(label);
+
+          for (const cat of article.categories) {
+            const tagLink = document.createElement('a');
+            tagLink.className = 'mini-tag';
+            tagLink.href = `?category=${encodeURIComponent(cat.slug)}`;
+            tagLink.setAttribute('data-route', '');
+            tagLink.textContent = cat.label;
+            catFooter.appendChild(tagLink);
+          }
+
+          articleEl.appendChild(catFooter);
+        }
+
+        viewport.appendChild(articleEl);
+      }
+
+      function mountDirectoryView(viewport, initialState) {
+        document.title = `${VIEW_TITLES[initialState.view]} \u2014 The Slumday Supplement`;
+
+        const container = document.createElement('div');
+        container.className = 'directory-container';
+
+        const header = document.createElement('div');
+        header.className = 'directory-header';
+
+        const titleWrap = document.createElement('div');
+        const h1 = document.createElement('h1');
+        h1.className = 'directory-title';
+        h1.textContent = VIEW_TITLES[initialState.view];
+        titleWrap.appendChild(h1);
+
+        const sub = document.createElement('p');
+        sub.className = 'directory-subtitle';
+        titleWrap.appendChild(sub);
+
+        header.appendChild(titleWrap);
+        container.appendChild(header);
+
+        const filterPanel = document.createElement('section');
+        filterPanel.className = 'filter-panel';
+        filterPanel.setAttribute('aria-label', 'Search and filter articles');
+
+        const searchRow = document.createElement('div');
+        searchRow.className = 'search-row';
+
+        const searchInput = document.createElement('input');
+        searchInput.type = 'search';
+        searchInput.className = 'search-input';
+        searchInput.placeholder = 'Full-text search across all articles\u2026';
+        searchInput.value = initialState.search;
+        searchInput.setAttribute('aria-label', 'Full-text search');
+
+        searchRow.appendChild(searchInput);
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn-clear';
+        clearBtn.textContent = 'Reset Filters';
+        clearBtn.addEventListener('click', () => {
+          currentVisibleLimit = PAGE_SIZE;
+          searchInput.value = '';
+          const nextState = {
+            mode: 'directory',
+            view: initialState.view,
+            categories: [],
+            search: ''
+          };
+          syncURLToState(nextState);
+          controller.applyState(nextState, { syncInput: false });
+          searchInput.focus();
+        });
+        searchRow.appendChild(clearBtn);
+
+        filterPanel.appendChild(searchRow);
+
+        let catLabel = null;
+        const pillElements = new Map();
+
+        if (categoryRegistry.size > 0) {
+          catLabel = document.createElement('span');
+          catLabel.className = 'category-filter-label';
+          filterPanel.appendChild(catLabel);
+
+          const pillsWrap = document.createElement('div');
+          pillsWrap.className = 'category-pills';
+
+          const sortedCategories = Array.from(categoryRegistry.values())
+            .sort((a, b) => a.label.localeCompare(b.label));
+
+          for (const cat of sortedCategories) {
+            const pill = document.createElement('a');
+            pill.className = 'category-pill';
+            pill.setAttribute('data-route', '');
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = cat.label;
+            pill.appendChild(textSpan);
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'pill-count';
+            countSpan.textContent = `(${cat.count})`;
+            pill.appendChild(countSpan);
+
+            pillsWrap.appendChild(pill);
+            pillElements.set(cat.slug, { cat, pill });
+          }
+
+          filterPanel.appendChild(pillsWrap);
+        }
+
+        container.appendChild(filterPanel);
+
+        const resultsHost = document.createElement('div');
+        resultsHost.className = 'directory-results';
+        container.appendChild(resultsHost);
+
+        viewport.appendChild(container);
+
+        let activeState = initialState;
+
+        function syncFilterControls(state, { syncInput = false } = {}) {
+          if (syncInput && searchInput.value !== state.search) {
+            searchInput.value = state.search;
+          }
+
+          const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
+          clearBtn.hidden = !hasFilters;
+
+          if (catLabel) {
+            catLabel.textContent = state.categories.length > 1
+              ? 'Categories (Matching all selected):'
+              : 'Filter by Category (Select multiple to narrow results):';
+          }
+
+          for (const [slug, { cat, pill }] of pillElements.entries()) {
+            const isSelected = state.categories.includes(slug);
+            const nextCats = isSelected
+              ? state.categories.filter(c => c !== slug)
+              : [...state.categories, slug];
+
+            pill.classList.toggle('selected', isSelected);
+            pill.setAttribute('aria-pressed', String(isSelected));
+            pill.href = buildNormalizedQueryString({
+              mode: 'directory',
+              view: state.view,
+              categories: nextCats,
+              search: state.search
+            });
+          }
+        }
+
+        function renderResultsOnly(state) {
+          const matching = getMatchingArticles(state);
+          sub.textContent = `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? 'article' : 'articles'}`;
+
+          resultsHost.innerHTML = '';
+
+          if (matching.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-state';
+            empty.textContent = 'No articles match your current search and category filters.';
+            resultsHost.appendChild(empty);
+            return;
+          }
+
+          if (state.view === 'title') {
+            renderTitleIndex(resultsHost, matching);
+          } else if (state.view === 'date') {
+            renderDateIndex(resultsHost, matching);
+          } else if (state.view === 'categories') {
+            renderCategoryIndex(resultsHost, matching);
+          } else {
+            renderEditorialList(resultsHost, matching);
+          }
+        }
+
+        function applySearchQuery(rawQuery) {
+          const normalized = normalizeWhitespace(rawQuery).slice(0, 160);
+          const nextState = {
+            ...activeState,
+            mode: 'directory',
+            search: normalized
+          };
+          activeState = nextState;
+          currentVisibleLimit = PAGE_SIZE;
+          syncFilterControls(nextState, { syncInput: false });
+          renderResultsOnly(nextState);
+
+          if (urlSyncTimer) {
+            clearTimeout(urlSyncTimer);
+          }
+          urlSyncTimer = window.setTimeout(() => {
+            urlSyncTimer = null;
+            syncURLToState(nextState, { replace: true });
+          }, 250);
+        }
+
+        searchInput.addEventListener('input', () => {
+          applySearchQuery(searchInput.value);
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && searchInput.value) {
+            e.preventDefault();
+            searchInput.value = '';
+            applySearchQuery('');
+          }
+        });
+
+        const controller = {
+          view: initialState.view,
+          isConnected() {
+            return container.isConnected;
+          },
+          applyState(nextState, { syncInput = false } = {}) {
+            activeState = nextState;
+            syncFilterControls(nextState, { syncInput });
+            renderResultsOnly(nextState);
+          }
+        };
+
+        controller.applyState(initialState, { syncInput: false });
+        return controller;
+      }
+
+      function renderEditorialList(container, matching) {
+        const list = document.createElement('div');
+        list.className = 'article-list';
+
+        const slice = matching.slice(0, currentVisibleLimit);
+        for (const article of slice) {
+          const card = document.createElement('article');
+          card.className = 'article-card';
+
+          const dateCol = document.createElement('div');
+          dateCol.className = 'article-card-date';
+          dateCol.textContent = article.dateDisplay;
+          card.appendChild(dateCol);
+
+          const contentCol = document.createElement('div');
+
+          if (article.rubric) {
+            const rubric = document.createElement('span');
+            rubric.className = 'article-card-rubric';
+            rubric.textContent = article.rubric;
+            contentCol.appendChild(rubric);
+          }
+
+          const h2 = document.createElement('h2');
+          h2.className = 'article-card-title';
+          const link = document.createElement('a');
+          link.href = `?article=${encodeURIComponent(article.slug)}`;
+          link.setAttribute('data-route', '');
+          link.textContent = article.title;
+          h2.appendChild(link);
+          contentCol.appendChild(h2);
+
+          if (article.excerpt) {
+            const excerpt = document.createElement('p');
+            excerpt.className = 'article-card-excerpt';
+            excerpt.textContent = article.excerpt;
+            contentCol.appendChild(excerpt);
+          }
+
+          if (article.categories.length > 0) {
+            const tagsWrap = document.createElement('div');
+            tagsWrap.className = 'article-card-tags';
+            for (const cat of article.categories) {
+              const tag = document.createElement('a');
+              tag.className = 'mini-tag';
+              tag.href = `?category=${encodeURIComponent(cat.slug)}`;
+              tag.setAttribute('data-route', '');
+              tag.textContent = cat.label;
+              tagsWrap.appendChild(tag);
+            }
+            contentCol.appendChild(tagsWrap);
+          }
+
+          card.appendChild(contentCol);
+          list.appendChild(card);
+        }
+
+        container.appendChild(list);
+        appendLoadMoreIfNeeded(container, matching.length);
+      }
+
+      function renderTitleIndex(container, matching) {
+        const sorted = [...matching].sort((a, b) => a.title.localeCompare(b.title));
+        const slice = sorted.slice(0, currentVisibleLimit);
+
+        let currentLetter = '';
+        for (const article of slice) {
+          const firstChar = (article.title || '#').charAt(0).toUpperCase();
+          const letter = /[A-Z]/.test(firstChar) ? firstChar : '#';
+          if (letter !== currentLetter) {
+            currentLetter = letter;
+            const heading = document.createElement('h2');
+            heading.className = 'index-group-heading';
+            heading.textContent = currentLetter;
+            container.appendChild(heading);
+          }
+          container.appendChild(createIndexRow(article));
+        }
+
+        appendLoadMoreIfNeeded(container, sorted.length);
+      }
+
+      function renderDateIndex(container, matching) {
+        const slice = matching.slice(0, currentVisibleLimit);
+        let currentYearMonth = '';
+
+        for (const article of slice) {
+          const match = /^(\d{4})-(\d{2})/.exec(article.date);
+          let groupLabel = 'Undated';
+          if (match) {
+            const d = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));
+            groupLabel = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+          }
+
+          if (groupLabel !== currentYearMonth) {
+            currentYearMonth = groupLabel;
+            const heading = document.createElement('h2');
+            heading.className = 'index-group-heading';
+            heading.textContent = currentYearMonth;
+            container.appendChild(heading);
+          }
+          container.appendChild(createIndexRow(article));
+        }
+
+        appendLoadMoreIfNeeded(container, matching.length);
+      }
+
+      function renderCategoryIndex(container, matching) {
+        const sortedCategories = Array.from(categoryRegistry.values())
+          .sort((a, b) => a.label.localeCompare(b.label));
+
+        for (const cat of sortedCategories) {
+          const groupArticles = matching.filter(a => a.categorySlugs.has(cat.slug));
+          if (groupArticles.length === 0) continue;
+
+          const heading = document.createElement('h2');
+          heading.className = 'index-group-heading';
+          heading.textContent = `${cat.label} (${groupArticles.length})`;
+          container.appendChild(heading);
+
+          for (const article of groupArticles) {
+            container.appendChild(createIndexRow(article));
+          }
+        }
+
+        const uncategorized = matching.filter(a => a.categories.length === 0);
+        if (uncategorized.length > 0) {
+          const heading = document.createElement('h2');
+          heading.className = 'index-group-heading';
+          heading.textContent = `Uncategorized (${uncategorized.length})`;
+          container.appendChild(heading);
+
+          for (const article of uncategorized) {
+            container.appendChild(createIndexRow(article));
+          }
+        }
+      }
+
+      function createIndexRow(article) {
+        const row = document.createElement('div');
+        row.className = 'index-row';
+
+        const link = document.createElement('a');
+        link.className = 'index-row-title';
+        link.href = `?article=${encodeURIComponent(article.slug)}`;
+        link.setAttribute('data-route', '');
+        link.textContent = article.title;
+
+        const meta = document.createElement('span');
+        meta.className = 'index-row-meta';
+        meta.textContent = article.dateDisplay;
+
+        row.appendChild(link);
+        row.appendChild(meta);
+        return row;
+      }
+
+      function appendLoadMoreIfNeeded(container, totalCount) {
+        if (currentVisibleLimit >= totalCount) return;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'load-more-wrap';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-load-more';
+        btn.textContent = `Load More (${totalCount - currentVisibleLimit} remaining)`;
+        btn.addEventListener('click', () => {
+          currentVisibleLimit += PAGE_SIZE;
+          renderApp();
+        });
+
+        wrap.appendChild(btn);
+        container.appendChild(wrap);
+      }
+
+      /* =====================================================================
+         6. GLOBAL EVENT LISTENERS (IMMEDIATE CLICK FEEDBACK & SPA ROUTING)
+         ===================================================================== */
+      function triggerClickFeedback(el) {
+        if (!el) return;
+        el.classList.add('is-clicked');
+        window.setTimeout(() => {
+          el.classList.remove('is-clicked');
+        }, 220);
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        const interactive = e.target.closest('a, button');
+        if (interactive) {
+          triggerClickFeedback(interactive);
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const interactive = e.target.closest('a, button');
+        if (interactive) {
+          triggerClickFeedback(interactive);
+        }
+
+        const routeLink = e.target.closest('a[data-route]');
+        if (routeLink) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+            return;
+          }
+          e.preventDefault();
+          const href = routeLink.getAttribute('href') || '?';
+          const targetUrl = new URL(href, window.location.href);
+          window.history.pushState(null, '', targetUrl.search || window.location.pathname);
+          currentVisibleLimit = PAGE_SIZE;
+          renderApp();
+          if (targetUrl.searchParams.has('article')) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+      });
+
+      window.addEventListener('popstate', () => {
+        if (urlSyncTimer) {
+          clearTimeout(urlSyncTimer);
+          urlSyncTimer = null;
+        }
+        currentVisibleLimit = PAGE_SIZE;
+        renderApp();
+      });
+
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        const bar = document.getElementById('progressBar');
+        if (bar) {
+          bar.style.width = `${scrollPercent}%`;
+        }
+      }, { passive: true });
+
+      /* =====================================================================
+         7. INITIALIZE MAGAZINE
+         ===================================================================== */
+      buildArchiveIndex();
+      renderApp();
+    })();
+  </script>
+
+</body>
+</html>
