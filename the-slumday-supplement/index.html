@@ -6,9 +6,6 @@
   <title>The Slumday Supplement</title>
   <!--
   TODO
-  Hide the entire filter box on the Latest page - both text search and category filtering should be hidden
-
-  Clicking a category on the Latest page should take you to the Categories page with that category added to the selection
    -->
   <style>
     :root {
@@ -200,7 +197,7 @@
       padding: 0 1.5rem;
     }
 
-    .directory-container[data-view="latest"] .search-input {
+    .directory-container[data-view="latest"] .filter-panel {
       display: none;
     }
 
@@ -1620,7 +1617,7 @@
           } else if (state.view === 'categories') {
             renderCategoryIndex(resultsHost, matching);
           } else {
-            renderEditorialList(resultsHost, matching);
+            renderEditorialList(resultsHost, matching, state);
           }
         }
 
@@ -1673,7 +1670,17 @@
         return controller;
       }
 
-      function renderEditorialList(container, matching) {
+      function buildLatestCategoryHref(catSlug, currentCategories) {
+        const nextCats = enforceMutualExclusivity([...currentCategories, catSlug], catSlug);
+        return buildNormalizedQueryString({
+          mode: 'directory',
+          view: 'categories',
+          categories: nextCats,
+          search: ''
+        });
+      }
+
+      function renderEditorialList(container, matching, state) {
         const list = document.createElement('div');
         list.className = 'article-list';
 
@@ -1718,7 +1725,9 @@
             for (const cat of article.categories) {
               const tag = document.createElement('a');
               tag.className = 'mini-tag';
-              tag.href = `?category=${encodeURIComponent(cat.slug)}`;
+              tag.href = state.view === 'latest'
+                ? buildLatestCategoryHref(cat.slug, state.categories)
+                : `?category=${encodeURIComponent(cat.slug)}`;
               tag.setAttribute('data-route', '');
               tag.textContent = cat.label;
               tagsWrap.appendChild(tag);
