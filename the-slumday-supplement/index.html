@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Slumday Supplement</title>
+  <!--
+  TODO
+  Don't show the full text search box on the 'Latest' page
+  The Slumday Supplement text link in the footer should not look like a link
+  The reading time should be calculated if data-read-time is not provided
+   -->
   <style>
     :root {
       --bg-paper: #FAF8F5;
@@ -753,7 +759,7 @@
   <main id="appViewport"></main>
 
   <footer class="site-footer">
-    <span>The Slumday Supplement</span>
+    <span><a href="./">The Slumday Supplement</a></span>
     <span>London • United Kingdom</span>
   </footer>
 
@@ -769,6 +775,29 @@
          data-read-time  : Optional reading time string
        ===================================================================== -->
   <div id="article-archive" hidden>
+
+    <article
+      data-slug="conversion-practices-legislation"
+      data-title="Conversion Practices Legislation"
+      data-date="2026-12-18"
+      data-categories="Public Policy, Conversion Practices"
+      data-rubric="Sign Post • Conversion Practices"
+      >
+
+      <p class="standfirst">
+        Both England & Wales and Northern Ireland are in the process of scrutinising legislation banning conversion practices. Read the laws for yourself.
+      </p>
+
+      <div class="article-body-content">
+        <p class="lead-paragraph">
+          It's important to go directly to the source if you want to know what legislation says.
+        </p>
+
+        <blockquote class="pull-quote">
+          Use our <a href="./explanatory.htm">side-by-side view of the Conversion Practices legislation and its explanatory notes</a> to understand the legislation in depth.
+        </blockquote>
+      </div>
+    </article>
 
     <article
       data-slug="the-price-of-a-political-decision"
