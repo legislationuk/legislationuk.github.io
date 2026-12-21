@@ -62,7 +62,13 @@
     }
     li a:hover { background: #e2e8f0; }
     .empty { color: #64748b; font-size: 0.95rem; text-align: center; }
-    .actions { text-align: center; margin-top: 1.5rem; }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
     button {
       background: #0f172a;
       color: #ffffff;
@@ -72,7 +78,21 @@
       font-size: 0.95rem;
       cursor: pointer;
     }
-    button:hover { background: #334155; }
+    button:hover:not(:disabled) { background: #334155; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.danger {
+      background: #b91c1c;
+    }
+    button.danger:hover:not(:disabled) {
+      background: #991b1b;
+    }
+    .status-msg {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      color: #475569;
+      text-align: center;
+      min-height: 1.2em;
+    }
   </style>
 </head>
 <body>
@@ -87,7 +107,11 @@
 
     <div class="actions">
       <button type="button" onclick="history.back()">Go Back</button>
+      <button type="button" id="clear-cache-btn" class="danger" onclick="deleteCachedFiles()">
+        Delete Cached Files
+      </button>
     </div>
+    <p id="cache-status" class="status-msg" role="status" aria-live="polite"></p>
   </div>
 
   <script>
@@ -119,10 +143,44 @@
       containerEl.appendChild(p);
     }
 
+    function setClearButtonState(hasCaches) {
+      const btn = document.getElementById('clear-cache-btn');
+      if (btn) btn.disabled = !hasCaches;
+    }
+
+    async function deleteCachedFiles() {
+      const statusEl = document.getElementById('cache-status');
+      const containerEl = document.getElementById('cached-groups');
+      const btn = document.getElementById('clear-cache-btn');
+
+      if (!('caches' in window)) {
+        statusEl.textContent = 'Cache storage is not available in this browser.';
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      statusEl.textContent = 'Deleting cached files...';
+
+      try {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map((name) => caches.delete(name)));
+
+        setEmptyMessage(containerEl, 'No pages are saved offline yet.');
+        statusEl.textContent = cacheNames.length > 0
+          ? 'Cached files deleted.'
+          : 'No cached files to delete.';
+      } catch (err) {
+        console.error('Failed to delete cached files:', err);
+        statusEl.textContent = 'Could not delete cached files.';
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function handle404AndRenderCache() {
       const containerEl = document.getElementById('cached-groups');
 
       if (!('caches' in window)) {
+        setClearButtonState(false);
         setEmptyMessage(containerEl, 'Offline cache unavailable in this browser.');
         return;
       }
@@ -134,6 +192,8 @@
         }
 
         const cacheNames = await caches.keys();
+        setClearButtonState(cacheNames.length > 0);
+
         const requestedNormalized = normalizeUrl(window.location.href);
 
         const excludedNormalized = new Set([
