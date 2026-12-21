@@ -201,7 +201,7 @@
 
     .directory-container {
       max-width: 1020px;
-      margin: 2.5rem auto 4rem;
+      margin: 1.75rem auto 4rem;
       padding: 0 1.5rem;
     }
 
@@ -209,40 +209,11 @@
       display: none;
     }
 
-    .directory-header {
-      border-bottom: 2px solid var(--text-ink);
-      padding-bottom: 1.25rem;
-      margin-bottom: 1.75rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
-    }
-
-    .directory-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.85rem, 3.8vw, 2.65rem);
-      font-weight: 600;
-      line-height: 1.15;
-      color: var(--text-ink);
-      display: none;
-    }
-
-    .directory-subtitle {
-      font-family: var(--font-ui);
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 0.35rem;
-    }
-
     .filter-panel {
       background-color: var(--bg-card);
       border: 1px solid var(--border-hairline);
       padding: 1.25rem 1.4rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
     .search-row {
@@ -335,6 +306,10 @@
       flex-direction: column;
     }
 
+    .article-list .article-card:first-child {
+      padding-top: 0.25rem;
+    }
+
     .article-card {
       padding: 1.5rem 0;
       border-bottom: 1px solid var(--border-hairline);
@@ -418,6 +393,10 @@
       border-bottom: 1px solid var(--text-ink);
       padding-bottom: 0.3rem;
       margin: 2rem 0 0.75rem;
+    }
+
+    .directory-results > .index-group-heading:first-child {
+      margin-top: 0;
     }
 
     .index-row {
@@ -682,10 +661,19 @@
       padding: 1.5rem 1.5rem 2.5rem;
       border-top: 1px solid var(--text-ink);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
       font-family: var(--font-ui);
       font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-directory-count {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--text-muted);
     }
 
@@ -716,6 +704,10 @@
 
       .site-nav {
         padding: 0.55rem 1.25rem;
+      }
+
+      .directory-container {
+        margin: 1.35rem auto 3rem;
       }
 
       .article-card {
@@ -781,6 +773,7 @@
 
   <footer class="site-footer">
     <span><a href="./">The Slumday Supplement</a></span>
+    <span class="footer-directory-count" id="directorySubtitle" hidden></span>
     <span>London • United Kingdom</span>
   </footer>
 
@@ -1263,6 +1256,18 @@
       let activeDirectoryController = null;
       let urlSyncTimer = null;
 
+      function setFooterDirectorySubtitle(text = '') {
+        const el = document.getElementById('directorySubtitle');
+        if (!el) return;
+        if (text) {
+          el.textContent = text;
+          el.hidden = false;
+        } else {
+          el.textContent = '';
+          el.hidden = true;
+        }
+      }
+
       function syncURLToState(nextState, { replace = false } = {}) {
         const targetURL = buildNormalizedQueryString(nextState);
         const currentRelative = window.location.search || window.location.pathname;
@@ -1343,6 +1348,7 @@
         updateActiveNav(state);
 
         if (state.mode === 'article') {
+          setFooterDirectorySubtitle('');
           activeDirectoryController = null;
           const viewport = document.getElementById('appViewport');
           viewport.innerHTML = '';
@@ -1487,22 +1493,6 @@
         container.className = 'directory-container';
         container.setAttribute('data-view', initialState.view);
 
-        const header = document.createElement('div');
-        header.className = 'directory-header';
-
-        const titleWrap = document.createElement('div');
-        const h1 = document.createElement('h1');
-        h1.className = 'directory-title';
-        h1.textContent = VIEW_TITLES[initialState.view];
-        titleWrap.appendChild(h1);
-
-        const sub = document.createElement('p');
-        sub.className = 'directory-subtitle';
-        titleWrap.appendChild(sub);
-
-        header.appendChild(titleWrap);
-        container.appendChild(header);
-
         const filterPanel = document.createElement('section');
         filterPanel.className = 'filter-panel';
         filterPanel.setAttribute('aria-label', 'Search and filter articles');
@@ -1620,7 +1610,9 @@
 
         function renderResultsOnly(state) {
           const matching = getMatchingArticles(state);
-          sub.textContent = `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? 'article' : 'articles'}`;
+          setFooterDirectorySubtitle(
+            `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? 'article' : 'articles'}`
+          );
 
           resultsHost.innerHTML = '';
 
