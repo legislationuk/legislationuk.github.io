@@ -1814,7 +1814,7 @@
         function renderResultsOnly(state) {
           const matching = getMatchingArticles(state);
           setFooterDirectorySubtitle(
-            `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? 'article' : 'articles'}`
+            `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? '' : ''}`
           );
 
           resultsHost.innerHTML = '';
