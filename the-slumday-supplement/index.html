@@ -191,6 +191,14 @@
       letter-spacing: 0.05em;
     }
 
+    .nav-links .nav-link[data-nav='title'] {
+      display: none;
+    }
+
+    #archiveStats {
+      display: none;
+    }
+
     .directory-container {
       max-width: 1020px;
       margin: 2.5rem auto 4rem;
@@ -218,6 +226,7 @@
       font-weight: 600;
       line-height: 1.15;
       color: var(--text-ink);
+      display: none;
     }
 
     .directory-subtitle {
@@ -1589,7 +1598,7 @@
           if (catLabel) {
             catLabel.textContent = state.categories.length > 1
               ? 'Categories (Matching all selected):'
-              : 'Filter by Category (Select multiple to narrow results):';
+              : 'Categories:';
           }
 
           for (const [slug, { cat, pill }] of pillElements.entries()) {
