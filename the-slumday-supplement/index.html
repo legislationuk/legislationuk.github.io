@@ -6,13 +6,9 @@
   <title>The Slumday Supplement</title>
   <!--
   TODO
-  Don't show the full text search box on the 'Latest' page
-  
-  The Slumday Supplement text link in the footer should not look like a link
-  
-  The reading time should be calculated if data-read-time is not provided
+  Hide the entire filter box on the Latest page - both text search and category filtering should be hidden
 
-  Sign Post and The Long View are mutually exclusive categories - selecting one should deselect the other - allow this list of mutually exclusive categories to be easily customised
+  Clicking a category on the Latest page should take you to the Categories page with that category added to the selection
    -->
   <style>
     :root {
@@ -202,6 +198,10 @@
       max-width: 1020px;
       margin: 2.5rem auto 4rem;
       padding: 0 1.5rem;
+    }
+
+    .directory-container[data-view="latest"] .search-input {
+      display: none;
     }
 
     .directory-header {
@@ -683,6 +683,17 @@
       color: var(--text-muted);
     }
 
+    .site-footer a:not(:hover) {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      color: var(--accent-crimson);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     @media (max-width: 768px) {
       body {
         font-size: 1.1rem;
@@ -922,6 +933,41 @@
       'use strict';
 
       /* =====================================================================
+         MUTUALLY EXCLUSIVE CATEGORY CONFIGURATION
+         Add or edit groups of slugified category names below. Selecting one
+         category in a group automatically deselects any other category in
+         that same group.
+         ===================================================================== */
+      const MUTUALLY_EXCLUSIVE_CATEGORY_GROUPS = [
+        ['sign-post', 'the-long-view']
+      ];
+
+      function enforceMutualExclusivity(categorySlugs, preferredSlug = '') {
+        const result = Array.from(new Set(categorySlugs.map(slugify).filter(Boolean)));
+
+        for (const rawGroup of MUTUALLY_EXCLUSIVE_CATEGORY_GROUPS) {
+          const group = rawGroup.map(slugify).filter(Boolean);
+          const presentInGroup = result.filter(slug => group.includes(slug));
+          if (presentInGroup.length <= 1) continue;
+
+          const keeper = preferredSlug && presentInGroup.includes(slugify(preferredSlug))
+            ? slugify(preferredSlug)
+            : presentInGroup[presentInGroup.length - 1];
+
+          for (const conflictingSlug of presentInGroup) {
+            if (conflictingSlug !== keeper) {
+              const idx = result.indexOf(conflictingSlug);
+              if (idx !== -1) {
+                result.splice(idx, 1);
+              }
+            }
+          }
+        }
+
+        return result.sort();
+      }
+
+      /* =====================================================================
          1. SECURITY & NORMALIZATION UTILITIES (XSS PREVENTION & URL SLUGS)
          ===================================================================== */
       function slugify(text) {
@@ -936,6 +982,14 @@
 
       function normalizeWhitespace(text) {
         return String(text ?? '').replace(/\s+/g, ' ').trim();
+      }
+
+      function calculateReadTime(plainText, wordsPerMinute = 225) {
+        const cleaned = normalizeWhitespace(plainText);
+        if (!cleaned) return '1 min read';
+        const wordCount = cleaned.split(' ').filter(Boolean).length;
+        const minutes = Math.max(1, Math.round(wordCount / wordsPerMinute));
+        return `${minutes} min read`;
       }
 
       function extractRubricCategories(rubricText) {
@@ -1050,7 +1104,13 @@
           const dateRaw = normalizeWhitespace(el.getAttribute('data-date')) || '1970-01-01';
           const dateTimestamp = Date.parse(dateRaw) || 0;
           const rubric = normalizeWhitespace(el.getAttribute('data-rubric'));
-          const readTime = normalizeWhitespace(el.getAttribute('data-read-time'));
+          const standfirstEl = el.querySelector('.standfirst');
+          const bodyEl = el.querySelector('.article-body-content') || el;
+
+          const standfirstText = standfirstEl ? normalizeWhitespace(standfirstEl.textContent) : '';
+          const bodyPlainText = normalizeWhitespace(bodyEl.textContent);
+          const providedReadTime = normalizeWhitespace(el.getAttribute('data-read-time'));
+          const readTime = providedReadTime || calculateReadTime(bodyPlainText);
 
           const rawCats = (el.getAttribute('data-categories') || '')
             .split(',')
@@ -1074,11 +1134,6 @@
             categoryRegistry.get(catSlug).count += 1;
           }
 
-          const standfirstEl = el.querySelector('.standfirst');
-          const bodyEl = el.querySelector('.article-body-content') || el;
-
-          const standfirstText = standfirstEl ? normalizeWhitespace(standfirstEl.textContent) : '';
-          const bodyPlainText = normalizeWhitespace(bodyEl.textContent);
           const excerpt = standfirstText || bodyPlainText.slice(0, 210) + (bodyPlainText.length > 210 ? '\u2026' : '');
 
           const searchIndex = [
@@ -1139,12 +1194,13 @@
         const view = allowedViews.has(rawView) ? rawView : 'latest';
 
         const rawCategoryParam = params.get('category') || '';
-        const categories = Array.from(new Set(
+        const parsedCats = Array.from(new Set(
           rawCategoryParam
             .split(',')
             .map(c => slugify(c))
             .filter(c => c && categoryRegistry.has(c))
-        )).sort();
+        ));
+        const categories = enforceMutualExclusivity(parsedCats);
 
         const search = normalizeWhitespace(params.get('search') || '').slice(0, 160);
 
@@ -1170,7 +1226,7 @@
         }
 
         if (state.categories && state.categories.length > 0) {
-          const normalizedCats = Array.from(new Set(state.categories.map(slugify).filter(Boolean))).sort();
+          const normalizedCats = enforceMutualExclusivity(state.categories);
           if (normalizedCats.length > 0) {
             params.set('category', normalizedCats.join(','));
           }
@@ -1410,6 +1466,7 @@
 
         const container = document.createElement('div');
         container.className = 'directory-container';
+        container.setAttribute('data-view', initialState.view);
 
         const header = document.createElement('div');
         header.className = 'directory-header';
@@ -1510,6 +1567,8 @@
         let activeState = initialState;
 
         function syncFilterControls(state, { syncInput = false } = {}) {
+          container.setAttribute('data-view', state.view);
+
           if (syncInput && searchInput.value !== state.search) {
             searchInput.value = state.search;
           }
@@ -1527,7 +1586,7 @@
             const isSelected = state.categories.includes(slug);
             const nextCats = isSelected
               ? state.categories.filter(c => c !== slug)
-              : [...state.categories, slug];
+              : enforceMutualExclusivity([...state.categories, slug], slug);
 
             pill.classList.toggle('selected', isSelected);
             pill.setAttribute('aria-pressed', String(isSelected));
