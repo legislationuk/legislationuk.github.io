@@ -51,6 +51,30 @@
       flex: 1;
     }
 
+    /* High-contrast editorial serif + deep burgundy-oxblood for £ */
+    .sterling {
+      font-family: var(--font-body), 'Times New Roman', Georgia, serif;
+      font-weight: 900;
+      font-size: 0.85em;
+      font-style: normal;
+      /* color: var(--accent-crimson-dark); */
+      letter-spacing: -0.02em;
+      font-variant-numeric: lining-nums;
+      display: inline-block;
+      margin-right: 0.2em;
+      vertical-align: 0.06em;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .data-number .sterling {
+      font-weight: 700;
+    }
+
+    .money {
+      font-variant-numeric: lining-nums;
+      font-weight: 700;
+    }
+
     a, button {
       transition: transform 0.08s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
@@ -992,7 +1016,7 @@
               <span class="data-caption">USERS: Revenue fell less than 10 percent due to lower licences in force</span>
             </div>
             <div class="data-stat">
-              <span class="data-number">2.4 X</span>
+              <span class="data-number">2.4 <span style="font-family: Baskerville;">×</span></span>
               <span class="data-caption">EFFECT: The price change is over twice as powerful as user numbers in explaining the drop</span>
             </div>
           </div>
@@ -1041,6 +1065,84 @@
   <script>
     (() => {
       'use strict';
+
+      /* =====================================================================
+         STERLING & MONEY WRAPPER (RUNS WHEN AN ARTICLE LOADS)
+         Wraps £ in <span class="sterling">£</span> and any immediately following
+         numeric value + scale words (e.g. "1.2 billion", "5.6 bn") in
+         <span class="money">...</span>.
+         ===================================================================== */
+      const STERLING_AMOUNT_REGEX =
+        /£(\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:thousand|million|billion|trillion|bn|m|k)\b)?)/gi;
+
+      function wrapSterlingAndMoney(rootElement) {
+        if (!rootElement) return;
+
+        const walker = document.createTreeWalker(
+          rootElement,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode(node) {
+              if (!node.nodeValue || !node.nodeValue.includes('£')) {
+                return NodeFilter.FILTER_REJECT;
+              }
+              const parent = node.parentElement;
+              if (!parent) return NodeFilter.FILTER_REJECT;
+              if (parent.closest('.sterling, .money')) return NodeFilter.FILTER_REJECT;
+              if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') {
+                return NodeFilter.FILTER_REJECT;
+              }
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          }
+        );
+
+        const textNodes = [];
+        let current;
+        while ((current = walker.nextNode())) {
+          textNodes.push(current);
+        }
+
+        for (const textNode of textNodes) {
+          const text = textNode.nodeValue;
+          STERLING_AMOUNT_REGEX.lastIndex = 0;
+
+          let lastIndex = 0;
+          let match;
+          let matchedAny = false;
+          const fragment = document.createDocumentFragment();
+
+          while ((match = STERLING_AMOUNT_REGEX.exec(text)) !== null) {
+            matchedAny = true;
+            if (match.index > lastIndex) {
+              fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+
+            const sterlingSpan = document.createElement('span');
+            sterlingSpan.className = 'sterling';
+            sterlingSpan.textContent = '£';
+            fragment.appendChild(sterlingSpan);
+
+            const amountText = match[1];
+            if (amountText) {
+              const moneySpan = document.createElement('span');
+              moneySpan.className = 'money';
+              moneySpan.textContent = amountText;
+              fragment.appendChild(moneySpan);
+            }
+
+            lastIndex = STERLING_AMOUNT_REGEX.lastIndex;
+          }
+
+          if (!matchedAny) continue;
+
+          if (lastIndex < text.length) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+          }
+
+          textNode.parentNode.replaceChild(fragment, textNode);
+        }
+      }
 
       /* =====================================================================
          MUTUALLY EXCLUSIVE CATEGORY CONFIGURATION
@@ -1595,6 +1697,7 @@
         }
 
         viewport.appendChild(articleEl);
+        wrapSterlingAndMoney(articleEl);
       }
 
       function mountDirectoryView(viewport, initialState) {
