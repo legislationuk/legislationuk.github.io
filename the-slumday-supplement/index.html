@@ -915,7 +915,7 @@
         <a href="?view=date" class="nav-link" data-nav="date" data-route>By Date</a>
         <a href="?view=title" class="nav-link" data-nav="title" data-route>By Title</a>
         <a href="?view=categories" class="nav-link" data-nav="categories" data-route>Categories</a>
-        <a href="?view=date&search=" class="nav-search-link" data-nav-search aria-label="Search articles" title="Search articles">
+        <a href="?view=date&search=" class="nav-search-link" data-nav-search data-route aria-label="Search articles" title="Search articles">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -1437,7 +1437,8 @@
             view: 'latest',
             categories: [],
             search: '',
-            focusSearch: false
+            focusSearch: false,
+            toggleSearchPanel: false
           };
         }
 
@@ -1463,7 +1464,8 @@
           view,
           categories,
           search,
-          focusSearch: hasSearchParam && view === 'date'
+          focusSearch: hasSearchParam && view !== 'latest',
+          toggleSearchPanel: hasSearchParam && view !== 'latest'
         };
       }
 
@@ -1519,21 +1521,6 @@
           }
         } else if (window.location.search !== (targetURL.startsWith('?') ? targetURL : '')) {
           window.history.pushState(null, '', targetURL);
-        }
-      }
-
-      function navigateToState(nextState, { replace = false, resetPagination = true } = {}) {
-        if (urlSyncTimer) {
-          clearTimeout(urlSyncTimer);
-          urlSyncTimer = null;
-        }
-        if (resetPagination) {
-          currentVisibleLimit = PAGE_SIZE;
-        }
-        syncURLToState(nextState, { replace });
-        renderApp();
-        if (nextState.mode === 'article') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
 
@@ -1608,12 +1595,18 @@
           return;
         }
 
-        if (
-          activeDirectoryController &&
-          activeDirectoryController.isConnected() &&
-          activeDirectoryController.view === state.view
-        ) {
-          activeDirectoryController.applyState(state, { syncInput: true });
+        if (activeDirectoryController && activeDirectoryController.isConnected()) {
+          if (state.toggleSearchPanel && activeDirectoryController.view === state.view) {
+            const nextExpanded = !activeDirectoryController.isExpanded();
+            activeDirectoryController.setState(state, {
+              expanded: nextExpanded,
+              focusInput: nextExpanded,
+              syncInput: true
+            });
+          } else {
+            activeDirectoryController.view = state.view;
+            activeDirectoryController.applyState(state, { syncInput: true });
+          }
           return;
         }
 
@@ -1803,7 +1796,8 @@
             view: activeState.view,
             categories: [],
             search: '',
-            focusSearch: false
+            focusSearch: false,
+            toggleSearchPanel: false
           };
           syncURLToState(nextState);
           controller.applyState(nextState, { syncInput: false });
@@ -1884,13 +1878,7 @@
 
         let activeState = initialState;
 
-        function syncPanelExpansionState(state) {
-          const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
-          if ((hasFilters && !lastHadActiveFilters) || state.focusSearch) {
-            isPanelExpanded = true;
-          }
-          lastHadActiveFilters = hasFilters;
-
+        function syncPanelVisuals(state) {
           filterPanel.classList.toggle('is-expanded', isPanelExpanded);
           toggleBtn.setAttribute('aria-expanded', String(isPanelExpanded));
           toggleIcon.textContent = isPanelExpanded ? '\u2212' : '+';
@@ -1907,15 +1895,25 @@
             : (isPanelExpanded ? 'Hide options' : 'Show options');
         }
 
+        function syncPanelExpansionState(state, { allowAutoExpand = true } = {}) {
+          const hasFilters = Boolean(normalizeWhitespace(state.search)) || state.categories.length > 0;
+          if (allowAutoExpand && ((hasFilters && !lastHadActiveFilters) || state.focusSearch)) {
+            isPanelExpanded = true;
+          }
+          lastHadActiveFilters = hasFilters;
+          syncPanelVisuals(state);
+        }
+
         toggleBtn.addEventListener('click', () => {
           isPanelExpanded = !isPanelExpanded;
-          syncPanelExpansionState(activeState);
+          syncPanelVisuals(activeState);
           if (isPanelExpanded) {
             searchInput.focus();
           }
         });
 
-        function syncFilterControls(state, { syncInput = false } = {}) {
+        function syncFilterControls(state, { syncInput = false, allowAutoExpand = true } = {}) {
+          document.title = `${VIEW_TITLES[state.view]} \u2014 The Slumday Supplement`;
           container.setAttribute('data-view', state.view);
 
           if (syncInput && searchInput.value !== state.search) {
@@ -1951,9 +1949,9 @@
             });
           }
 
-          syncPanelExpansionState(state);
+          syncPanelExpansionState(state, { allowAutoExpand });
 
-          if (state.focusSearch) {
+          if (state.focusSearch && isPanelExpanded) {
             window.requestAnimationFrame(() => {
               searchInput.focus();
             });
@@ -1993,11 +1991,12 @@
             ...activeState,
             mode: 'directory',
             search: normalized,
-            focusSearch: false
+            focusSearch: false,
+            toggleSearchPanel: false
           };
           activeState = nextState;
           currentVisibleLimit = PAGE_SIZE;
-          syncFilterControls(nextState, { syncInput: false });
+          syncFilterControls(nextState, { syncInput: false, allowAutoExpand: false });
           renderResultsOnly(nextState);
 
           if (urlSyncTimer) {
@@ -2026,9 +2025,24 @@
           isConnected() {
             return container.isConnected;
           },
-          applyState(nextState, { syncInput = false } = {}) {
+          isExpanded() {
+            return isPanelExpanded;
+          },
+          setState(nextState, { expanded, focusInput = false, syncInput = false } = {}) {
             activeState = nextState;
-            syncFilterControls(nextState, { syncInput });
+            isPanelExpanded = Boolean(expanded);
+            syncFilterControls(nextState, { syncInput, allowAutoExpand: false });
+            renderResultsOnly(nextState);
+            if (isPanelExpanded && focusInput) {
+              window.requestAnimationFrame(() => {
+                searchInput.focus();
+              });
+            }
+          },
+          applyState(nextState, { syncInput = false } = {}) {
+            const viewChanged = activeState.view !== nextState.view;
+            activeState = nextState;
+            syncFilterControls(nextState, { syncInput, allowAutoExpand: viewChanged });
             renderResultsOnly(nextState);
           }
         };
