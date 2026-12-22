@@ -912,10 +912,10 @@
     <nav class="site-nav" aria-label="Magazine sections">
       <div class="nav-links">
         <a href="?" class="nav-link" data-nav="latest" data-route>Latest</a>
-        <a href="?view=date" class="nav-link" data-nav="date" data-route>By Date</a>
+        <a href="?view=date&focusSearch=1" class="nav-link" data-nav="date" data-route>Search</a>
         <a href="?view=title" class="nav-link" data-nav="title" data-route>By Title</a>
         <a href="?view=categories" class="nav-link" data-nav="categories" data-route>Categories</a>
-        <a href="?view=date&search=" class="nav-search-link" data-nav-search data-route aria-label="Search articles" title="Search articles">
+        <a href="?view=date&focusSearch=1" class="nav-search-link" data-nav-search data-focus-search data-route aria-label="Search articles" title="Search articles">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -1424,6 +1424,49 @@
       }
 
       /* =====================================================================
+         2B. BY DATE SAVED FILTER STATE (CATEGORIES + SEARCH)
+         ===================================================================== */
+      const DATE_FILTER_STORAGE_KEY = 'slumday_by_date_filters_v1';
+      let savedDateFilters = loadSavedDateFilters();
+
+      function loadSavedDateFilters() {
+        try {
+          const raw = window.sessionStorage.getItem(DATE_FILTER_STORAGE_KEY);
+          if (!raw) return { categories: [], search: '' };
+          const parsed = JSON.parse(raw);
+          const cats = Array.isArray(parsed?.categories)
+            ? enforceMutualExclusivity(
+                parsed.categories
+                  .map(c => slugify(c))
+                  .filter(c => c && categoryRegistry.has(c))
+              )
+            : [];
+          const search = normalizeWhitespace(parsed?.search || '').slice(0, 160);
+          return { categories: cats, search };
+        } catch {
+          return { categories: [], search: '' };
+        }
+      }
+
+      function persistSavedDateFilters(categories, search) {
+        const normalizedCats = enforceMutualExclusivity(
+          (categories || [])
+            .map(c => slugify(c))
+            .filter(c => c && categoryRegistry.has(c))
+        );
+        const normalizedSearch = normalizeWhitespace(search || '').slice(0, 160);
+        savedDateFilters = {
+          categories: normalizedCats,
+          search: normalizedSearch
+        };
+        try {
+          window.sessionStorage.setItem(DATE_FILTER_STORAGE_KEY, JSON.stringify(savedDateFilters));
+        } catch {
+          // Ignore storage quota or restricted context errors
+        }
+      }
+
+      /* =====================================================================
          3. NORMALIZED QUERY URL ROUTER (FULL ENGLISH PARAMETER NAMES)
          ===================================================================== */
       function parseRouteFromURL() {
@@ -1446,6 +1489,7 @@
         const rawView = slugify(params.get('view') || '');
         const view = allowedViews.has(rawView) ? rawView : 'latest';
 
+        const hasCategoryParam = params.has('category');
         const rawCategoryParam = params.get('category') || '';
         const parsedCats = Array.from(new Set(
           rawCategoryParam
@@ -1453,10 +1497,22 @@
             .map(c => slugify(c))
             .filter(c => c && categoryRegistry.has(c))
         ));
-        const categories = enforceMutualExclusivity(parsedCats);
+        const urlCategories = enforceMutualExclusivity(parsedCats);
 
         const hasSearchParam = params.has('search');
-        const search = normalizeWhitespace(params.get('search') || '').slice(0, 160);
+        const urlSearch = normalizeWhitespace(params.get('search') || '').slice(0, 160);
+        const focusSearchParam = params.has('focusSearch');
+
+        let categories = urlCategories;
+        let search = urlSearch;
+        if (view === 'date' && !hasCategoryParam && !hasSearchParam) {
+          categories = [...savedDateFilters.categories];
+          search = savedDateFilters.search;
+        } else if (view === 'date') {
+          persistSavedDateFilters(categories, search);
+        }
+
+        const shouldFocusSearch = (focusSearchParam || hasSearchParam) && view !== 'latest';
 
         return {
           mode: 'directory',
@@ -1464,8 +1520,8 @@
           view,
           categories,
           search,
-          focusSearch: hasSearchParam && view !== 'latest',
-          toggleSearchPanel: hasSearchParam && view !== 'latest'
+          focusSearch: shouldFocusSearch,
+          toggleSearchPanel: shouldFocusSearch
         };
       }
 
@@ -1524,12 +1580,12 @@
         }
       }
 
-      function buildByDateCategoryHref(catSlug, currentCategories = []) {
-        const nextCats = enforceMutualExclusivity([...currentCategories, catSlug], catSlug);
+      function buildByDateCategoryHref(catSlug) {
+        const replacedCats = enforceMutualExclusivity([catSlug], catSlug);
         return buildNormalizedQueryString({
           mode: 'directory',
           view: 'date',
-          categories: nextCats,
+          categories: replacedCats,
           search: ''
         });
       }
@@ -1596,11 +1652,11 @@
         }
 
         if (activeDirectoryController && activeDirectoryController.isConnected()) {
-          if (state.toggleSearchPanel && activeDirectoryController.view === state.view) {
-            const nextExpanded = !activeDirectoryController.isExpanded();
+          if (state.focusSearch) {
+            activeDirectoryController.view = state.view;
             activeDirectoryController.setState(state, {
-              expanded: nextExpanded,
-              focusInput: nextExpanded,
+              expanded: true,
+              focusInput: true,
               syncInput: true
             });
           } else {
@@ -1720,6 +1776,7 @@
             const tagLink = document.createElement('a');
             tagLink.className = 'mini-tag';
             tagLink.href = buildByDateCategoryHref(cat.slug);
+            tagLink.dataset.replaceDateFilters = cat.slug;
             tagLink.setAttribute('data-route', '');
             tagLink.textContent = cat.label;
             catFooter.appendChild(tagLink);
@@ -1799,6 +1856,9 @@
             focusSearch: false,
             toggleSearchPanel: false
           };
+          if (nextState.view === 'date') {
+            persistSavedDateFilters([], '');
+          }
           syncURLToState(nextState);
           controller.applyState(nextState, { syncInput: false });
           searchInput.focus();
@@ -1833,6 +1893,9 @@
               categories: [],
               search: searchInput.value
             };
+            if (nextState.view === 'date') {
+              persistSavedDateFilters([], nextState.search);
+            }
             syncURLToState(nextState);
             controller.applyState(nextState, { syncInput: false });
           });
@@ -1981,7 +2044,7 @@
           } else if (state.view === 'categories') {
             renderCategoryIndex(resultsHost, matching);
           } else {
-            renderEditorialList(resultsHost, matching, state);
+            renderEditorialList(resultsHost, matching);
           }
         }
 
@@ -1996,6 +2059,9 @@
           };
           activeState = nextState;
           currentVisibleLimit = PAGE_SIZE;
+          if (nextState.view === 'date') {
+            persistSavedDateFilters(nextState.categories, normalized);
+          }
           syncFilterControls(nextState, { syncInput: false, allowAutoExpand: false });
           renderResultsOnly(nextState);
 
@@ -2031,6 +2097,9 @@
           setState(nextState, { expanded, focusInput = false, syncInput = false } = {}) {
             activeState = nextState;
             isPanelExpanded = Boolean(expanded);
+            if (nextState.view === 'date') {
+              persistSavedDateFilters(nextState.categories, nextState.search);
+            }
             syncFilterControls(nextState, { syncInput, allowAutoExpand: false });
             renderResultsOnly(nextState);
             if (isPanelExpanded && focusInput) {
@@ -2042,6 +2111,9 @@
           applyState(nextState, { syncInput = false } = {}) {
             const viewChanged = activeState.view !== nextState.view;
             activeState = nextState;
+            if (nextState.view === 'date') {
+              persistSavedDateFilters(nextState.categories, nextState.search);
+            }
             syncFilterControls(nextState, { syncInput, allowAutoExpand: viewChanged });
             renderResultsOnly(nextState);
           }
@@ -2051,7 +2123,7 @@
         return controller;
       }
 
-      function renderEditorialList(container, matching, state) {
+      function renderEditorialList(container, matching) {
         const list = document.createElement('div');
         list.className = 'article-list';
 
@@ -2096,7 +2168,8 @@
             for (const cat of article.categories) {
               const tag = document.createElement('a');
               tag.className = 'mini-tag';
-              tag.href = buildByDateCategoryHref(cat.slug, state.categories);
+              tag.href = buildByDateCategoryHref(cat.slug);
+              tag.dataset.replaceDateFilters = cat.slug;
               tag.setAttribute('data-route', '');
               tag.textContent = cat.label;
               tagsWrap.appendChild(tag);
@@ -2278,6 +2351,10 @@
             return;
           }
           e.preventDefault();
+          const replacedCat = routeLink.dataset.replaceDateFilters;
+          if (replacedCat) {
+            persistSavedDateFilters(enforceMutualExclusivity([replacedCat], replacedCat), '');
+          }
           const href = routeLink.getAttribute('href') || '?';
           const targetUrl = new URL(href, window.location.href);
           window.history.pushState(null, '', targetUrl.search || window.location.pathname);
