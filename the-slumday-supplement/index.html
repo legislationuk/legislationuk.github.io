@@ -189,6 +189,12 @@
       align-items: center;
     }
 
+    .nav-search-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
     .nav-link {
       font-size: 0.76rem;
       font-weight: 600;
@@ -198,6 +204,9 @@
       color: var(--text-muted);
       padding: 0.25rem 0;
       border-bottom: 2px solid transparent;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
     }
 
     .nav-link:hover {
@@ -217,6 +226,7 @@
       text-decoration: none;
       padding: 0.25rem;
       border-bottom: 2px solid transparent;
+      line-height: 1;
     }
 
     .nav-search-link:hover {
@@ -912,16 +922,18 @@
     <nav class="site-nav" aria-label="Magazine sections">
       <div class="nav-links">
         <a href="?" class="nav-link" data-nav="latest" data-route>Latest</a>
-        <a href="?view=date&focusSearch=1" class="nav-link" data-nav="date" data-route>Search</a>
         <a href="?view=title" class="nav-link" data-nav="title" data-route>By Title</a>
         <a href="?view=categories" class="nav-link" data-nav="categories" data-route>Categories</a>
-        <a href="?view=date&focusSearch=1" class="nav-search-link" data-nav-search data-focus-search data-route aria-label="Search articles" title="Search articles">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </a>
       </div>
+      <div class="nav-search-group">
+          <a href="?view=date&focusSearch=1" class="nav-link" data-nav="date" data-route>Search</a>
+          <a href="?view=date&focusSearch=1" class="nav-search-link" data-nav-search data-focus-search data-route aria-label="Search articles" title="Search articles">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </a>
+        </div>
       <span class="nav-count" id="archiveStats"></span>
     </nav>
   </div>
@@ -1206,6 +1218,15 @@
       }
 
       /* =====================================================================
+         LATEST VIEW CATEGORY EXCLUSIONS
+         Articles belonging to any category slug listed here are excluded from
+         the "Latest" page, but remain visible on other pages and search.
+         ===================================================================== */
+      const LATEST_EXCLUDED_CATEGORIES = new Set(
+        ['Tools'].map(slugify).filter(Boolean)
+      );
+
+      /* =====================================================================
          1. SECURITY & NORMALIZATION UTILITIES (XSS PREVENTION & URL SLUGS)
          ===================================================================== */
       function slugify(text) {
@@ -1220,6 +1241,21 @@
 
       function normalizeWhitespace(text) {
         return String(text ?? '').replace(/\s+/g, ' ').trim();
+      }
+
+      function getTodayISODate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function isFutureDate(isoDate) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+        if (!match) return false;
+        const normalized = `${match[1]}-${match[2]}-${match[3]}`;
+        return normalized > getTodayISODate();
       }
 
       function getTitleIndexMeta(title) {
@@ -1345,6 +1381,11 @@
         const usedSlugs = new Set();
 
         rawArticles.forEach((el, idx) => {
+          const dateRaw = normalizeWhitespace(el.getAttribute('data-date')) || '1970-01-01';
+          if (isFutureDate(dateRaw)) {
+            return;
+          }
+
           const title = normalizeWhitespace(el.getAttribute('data-title')) || `Untitled Article ${idx + 1}`;
           let slug = slugify(el.getAttribute('data-slug') || title) || `article-${idx + 1}`;
           if (usedSlugs.has(slug)) {
@@ -1352,7 +1393,6 @@
           }
           usedSlugs.add(slug);
 
-          const dateRaw = normalizeWhitespace(el.getAttribute('data-date')) || '1970-01-01';
           const dateTimestamp = Date.parse(dateRaw) || 0;
           const rubric = normalizeWhitespace(el.getAttribute('data-rubric'));
           const standfirstEl = el.querySelector('.standfirst');
@@ -1593,12 +1633,29 @@
       /* =====================================================================
          4. FILTERING ENGINE (MULTI-CATEGORY AND-MATCH + FULL-TEXT SEARCH)
          ===================================================================== */
+      function isExcludedFromLatest(article) {
+        for (const catSlug of article.categorySlugs) {
+          if (LATEST_EXCLUDED_CATEGORIES.has(catSlug)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function getViewPool(state) {
+        if (state.view === 'latest') {
+          return articles.filter(article => !isExcludedFromLatest(article));
+        }
+        return articles;
+      }
+
       function getMatchingArticles(state) {
+        const pool = getViewPool(state);
         const tokens = state.search
           ? state.search.toLowerCase().split(/\s+/).filter(Boolean)
           : [];
 
-        return articles.filter(article => {
+        return pool.filter(article => {
           if (state.categories.length > 0) {
             const hasAllCats = state.categories.every(catSlug => article.categorySlugs.has(catSlug));
             if (!hasAllCats) return false;
@@ -2022,9 +2079,10 @@
         }
 
         function renderResultsOnly(state) {
+          const pool = getViewPool(state);
           const matching = getMatchingArticles(state);
           setFooterDirectorySubtitle(
-            `Showing ${matching.length} of ${articles.length} ${articles.length === 1 ? '' : ''}`
+            `Showing ${matching.length} of ${pool.length} ${pool.length === 1 ? '' : ''}`
           );
 
           resultsHost.innerHTML = '';
