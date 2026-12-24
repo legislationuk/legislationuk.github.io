@@ -484,7 +484,7 @@
       margin-top: 2px;
     }
 
-        .decomp-impacts-section {
+    .decomp-impacts-section {
       background: var(--bg-page);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
@@ -504,6 +504,13 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
+    }
+
+    #decompUserAbs, #decompRateAbs, #decompPriceAbs {
+      font-size: 1rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      background-color: var(--oi-yellow-bg);
     }
 
     @media (max-width: 600px) {
@@ -742,7 +749,7 @@
     <article class="chart-card decomp-card" id="compareTool">
       <div class="chart-header">
         <div>
-            <div class="chart-title">Compare Two Years</div>
+            <div class="chart-title">Compare Two Years of TV Licence Revenue</div>
             <div class="chart-subtitle">We can compare two years by modeling the changes in revenue drivers. What would it look like if we kept the licence fee from the earlier year but with the licences in force from the later year? How does the realisation rate change things? The model then gives us the exact revenue changes caused by these factors.</div>
         </div>
       </div>
