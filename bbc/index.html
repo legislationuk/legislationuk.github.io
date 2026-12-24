@@ -87,33 +87,6 @@
       gap: 16px;
     }
 
-    /* Segmented Toggle */
-    .toggle-group {
-      display: inline-flex;
-      background: var(--bg-page);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 4px;
-    }
-
-    .toggle-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 16px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .toggle-btn.active {
-      background: var(--oi-blue);
-      color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-
     /* Year Scrubber */
     .scrubber-box {
         display: flex;
@@ -232,6 +205,10 @@
       align-items: flex-start;
       gap: 12px;
       margin-bottom: 12px;
+    }
+
+    .chart-basis-select {
+      flex-shrink: 0;
     }
 
     .chart-title {
@@ -624,9 +601,12 @@
       </div>
 
       <div class="controls">
-        <div class="toggle-group" role="group" aria-label="Price basis">
-          <button id="btnReal" class="toggle-btn active" type="button">Real £ (as 2026)</button>
-          <button id="btnNominal" class="toggle-btn" type="button">Nominal £</button>
+        <div class="scrubber-box">
+          <label for="priceBasisSelect">Price Basis:</label>
+          <select id="priceBasisSelect" class="year-badge" aria-label="Price basis">
+            <option value="real">Real</option>
+            <option value="nominal">Nominal</option>
+          </select>
         </div>
 
         <div class="scrubber-box">
@@ -671,6 +651,10 @@
                 <div class="chart-title">BBC Income</div>
                 <div class="chart-subtitle">Licence fee, World Service grant & commercial return</div>
             </div>
+            <select class="year-badge chart-basis-select" aria-label="Price basis">
+              <option value="real">Real</option>
+              <option value="nominal">Nominal</option>
+            </select>
         </div>
         <div class="legend">
             <span class="legend-item" data-series="licence">
@@ -696,6 +680,10 @@
                 <div class="chart-title">BBC Headcount</div>
                 <div class="chart-subtitle">Employee count (FTE) peaked in <a href="#2004">2004</a></div>
             </div>
+            <select class="year-badge chart-basis-select" aria-label="Price basis">
+              <option value="real">Real</option>
+              <option value="nominal">Nominal</option>
+            </select>
         </div>
         <div class="legend">
             <span class="legend-item" data-series="employees">
@@ -714,6 +702,10 @@
                 <div class="chart-title">TV Licences in Force</div>
                 <div class="chart-subtitle">Peaked at 26.24m in <a href="#2018">2018</a> before declining to 23.25m in 2026</div>
             </div>
+            <select class="year-badge chart-basis-select" aria-label="Price basis">
+              <option value="real">Real</option>
+              <option value="nominal">Nominal</option>
+            </select>
         </div>
         <div class="legend">
             <span class="legend-item" data-series="issued">
@@ -731,6 +723,10 @@
                 <div class="chart-title">TV Licence Fee</div>
                 <div class="chart-subtitle" id="subChart1">Price of a colour TV licence peaked in <a href="#2007">2007</a> in real terms</div>
             </div>
+            <select class="year-badge chart-basis-select" aria-label="Price basis">
+              <option value="real">Real</option>
+              <option value="nominal">Nominal</option>
+            </select>
         </div>
         <div class="legend" id="legend1">
             <span class="legend-item" data-series="feeReal">
@@ -1651,21 +1647,30 @@
       });
     }
 
-    // Event Listeners
-    document.getElementById('btnReal').addEventListener('click', () => {
-      state.isReal = true;
-      document.getElementById('btnReal').classList.add('active');
-      document.getElementById('btnNominal').classList.remove('active');
+    function syncPriceBasisControls() {
+      const val = state.isReal ? 'real' : 'nominal';
+      document.getElementById('priceBasisSelect').value = val;
+      document.querySelectorAll('.chart-basis-select').forEach(sel => {
+        sel.value = val;
+      });
+    }
+
+    function setPriceBasis(isReal) {
+      state.isReal = isReal;
+      syncPriceBasisControls();
       updateKPIs();
       renderAllCharts();
+    }
+
+    // Event Listeners
+    document.getElementById('priceBasisSelect').addEventListener('change', (e) => {
+      setPriceBasis(e.target.value === 'real');
     });
 
-    document.getElementById('btnNominal').addEventListener('click', () => {
-      state.isReal = false;
-      document.getElementById('btnNominal').classList.add('active');
-      document.getElementById('btnReal').classList.remove('active');
-      updateKPIs();
-      renderAllCharts();
+    document.querySelectorAll('.chart-basis-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        setPriceBasis(e.target.value === 'real');
+      });
     });
 
     document.getElementById('yearSlider').addEventListener('input', (e) => {
@@ -1855,6 +1860,7 @@
     updateDecompTool();
 
     // Initial Render
+    syncPriceBasisControls();
     updateKPIs();
     renderAllCharts();
   </script>
